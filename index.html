@@ -15,295 +15,131 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://usedolly.dev/assets/og-image.png">
 <link rel="canonical" href="https://usedolly.dev/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Dolly%22%3E%20%3Cstyle%3E.r%7Bstroke%3A%230B0B0C%7D%40media%28prefers-color-scheme%3Adark%29%7B.r%7Bstroke%3A%23F2F2EE%7D%7D%3C%2Fstyle%3E%20%3Cpath%20class%3D%22r%22%20d%3D%22M9.5%203v26M22.5%203v26%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Crect%20x%3D%224.5%22%20y%3D%2212.5%22%20width%3D%2223%22%20height%3D%228.5%22%20rx%3D%222.4%22%20fill%3D%22%232B4BE8%22%2F%3E%20%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Dolly%22%3E%20%3Cstyle%3E.r%7Bstroke%3A%230B0B0C%7D%40media%28prefers-color-scheme%3Adark%29%7B.r%7Bstroke%3A%23F2F2EE%7D%7D%3C%2Fstyle%3E%20%3Cpath%20class%3D%22r%22%20d%3D%22M9.5%203v26M22.5%203v26%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Crect%20x%3D%224.5%22%20y%3D%2212.5%22%20width%3D%2223%22%20height%3D%228.5%22%20rx%3D%222.4%22%20fill%3D%22%23CC321E%22%2F%3E%20%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" href="https://usedolly.dev/assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/jost-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="src/dolly.css">
+<link rel="stylesheet" href="src/dolly.min.css">
 <link rel="stylesheet" href="assets/site.css">
-<link rel="preload" as="image" type="image/webp" href="assets/photos/auditorium-1200.webp"
-      imagesrcset="assets/photos/auditorium-1200.webp 1200w, assets/photos/auditorium-2400.webp 2400w" imagesizes="max(100vw, 151svh)">
 <style>
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scrollbar-color:#4A463E var(--cinema);caret-color:var(--block)}
-body{margin:0;background:var(--cinema);color:var(--paper);font-family:var(--sans);
-  font-size:var(--t-03);line-height:1.6;-webkit-font-smoothing:antialiased}
-::selection{background:var(--paper);color:var(--cinema)}
-:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
-a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px;
-  text-decoration-color:rgba(243,238,227,.45)}
-a:hover{text-decoration-color:var(--paper)}
-img{display:block;max-width:100%}
-code,pre{font-family:var(--mono);font-variant-ligatures:none}
-.wrap{max-width:1180px;margin:0 auto;padding:0 var(--gutter)}
-.caps{text-transform:uppercase;letter-spacing:.14em;font-weight:500}
-
-/* ================= MASTHEAD ================= */
-.mast{position:absolute;inset:0 0 auto;z-index:20}
-.mast .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:64px;gap:16px}
-.mast a{text-decoration:none;font-size:var(--t-00)}
-.mast a:hover{text-decoration:underline}
-.mast-l{display:flex;gap:22px}.mast-r{display:flex;gap:22px;justify-content:flex-end}
-.mark{font-weight:700;font-size:15px;letter-spacing:.32em;text-transform:uppercase;padding-left:.32em}
-@media(max-width:620px){.mast .wrap{grid-template-columns:auto 1fr}.mast-l{display:none}.mark{padding-left:0}}
-
-/* ================= THE SCREENING =================
-   The auditorium photograph covers the first screen. The stage keeps the
-   photograph's own proportions (2400 × 1584) and is scaled to cover, so a
-   position given in % of the stage is a position in the picture: the
-   claim lands on the cinema screen at any window shape. */
-.screening{position:relative;min-height:100svh;overflow:clip;display:flex;flex-direction:column;
-  justify-content:flex-end;background:var(--cinema)}
-/* The photographed screen is centred at 47.7% of the picture, not 50%: the
-   stage is shifted by that, and is 5% wider than the viewport so neither edge
-   of the photo comes into view. */
-.stage{position:absolute;left:50%;top:0;width:max(105vw,151.5svh);aspect-ratio:2400/1584;
-  translate:-47.7% 0;container-type:inline-size}
-.stage img{width:100%;height:100%;object-fit:cover}
-.stage::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(11,10,9,.3),rgba(11,10,9,0) 14%,rgba(11,10,9,0) 50%,rgba(11,10,9,.88) 74%)}
-/* the screen in the picture: x 21.4–74%, y 18.8–52.4% */
-.onscreen{position:absolute;z-index:1;left:21.4%;width:52.6%;top:18.8%;height:33.6%;
-  display:grid;place-content:center;justify-items:center;text-align:center;color:#1B1A17;padding:0 3%}
-.onscreen::before{content:"";position:absolute;inset:4% 2%;z-index:-1;
-  background:radial-gradient(ellipse 60% 70% at 50% 48%,rgba(255,252,244,.62),rgba(255,252,244,.42) 60%,rgba(255,252,244,0) 100%)}
-.onscreen h1{margin:0;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:.96;
-  font-size:min(4.4cqi,10.5vw);max-width:13ch;text-wrap:balance}
-.onscreen p{margin:1.4cqi 0 0;font-size:max(11px,min(.9cqi,3vw));letter-spacing:.2em;text-transform:uppercase;
-  color:#2A2824}
-.foot{position:relative;z-index:2;text-align:center;padding:0 var(--gutter) 34px}
-/* Exits start when an element's top reaches the top of the screen, which for
-   the hero is after most of it has already gone. These start them early, so
-   the title switches off and the credits rise away while you can see them.
-   Still exit offsets only, and both start no earlier than scroll 0: the
-   claim's top sits at least 18% of a screen down, the credits' at least 50%. */
-.onscreen{--dolly-range:exit -18vh exit 45%}
-.foot{--dolly-range:exit -48vh exit 35%}
-.foot .sub{margin:0 auto;max-width:42ch;font-size:var(--t-04);line-height:1.45}
-.row{margin-top:20px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
-.slate{font-size:15px;border:1px solid rgba(243,238,227,.45);padding:10px 16px;white-space:nowrap}
-.slate .a{color:#FFE08A}
-.cmd{display:inline-flex;gap:10px;align-items:baseline;font-family:var(--mono);font-size:15px;
-  background:var(--paper);color:var(--ink);padding:10px 16px}
-.cmd .p{color:var(--ink-soft);user-select:none;-webkit-user-select:none}
-.cmd .c{user-select:all;-webkit-user-select:all}
-.cdn{margin:12px 0 0;font-size:var(--t-02);color:#CFC7B7}
-.cdn a{font-family:var(--mono);font-size:var(--t-00)}
-/* the poster's billing: small role words beside bold names */
-.bill{margin:22px auto 0;max-width:860px;border-top:1px solid rgba(243,238,227,.3);padding-top:14px;
-  line-height:1.2;text-transform:uppercase;text-wrap:balance}
-.bill div{display:inline-block;white-space:nowrap;margin:0 .6em 4px}
-.bill dt,.bill dd{display:inline;margin:0}
-.bill dt{font-size:11px;letter-spacing:.08em;color:#BDB5A5;margin-right:.35em}
-.bill dd{font-size:clamp(13px,1.1vw,16px);font-weight:700;letter-spacing:0}
-@media(max-width:620px){
-  /* On a phone the stage is exactly one screen tall, so the screen ends at
-     52.4% of it: the copy starts below that and the card grows if it must. */
-  .screening{justify-content:flex-start}
-  /* a spacer, not padding on .foot: the credits' exit is measured from their
-     own top, which has to sit below the screen as it does on desktop */
-  .screening::before{content:"";flex:none;height:calc(52.4svh + 18px)}
-  .foot{padding-bottom:26px}
-  .slate{font-size:13px}
+body{margin:0;background:var(--tomato);color:var(--cream);font:400 var(--t-03)/1.45 var(--display);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,p,ol{margin:0;padding:0}
+a{color:inherit;text-underline-offset:.2em}
+code,.cmd{font:400 .82em/1.5 var(--mono)}
+h1,h2{font-weight:700;line-height:.92;letter-spacing:-.035em;text-wrap:balance}
+.line{display:block;width:min(88vw,96svh);margin:0 auto;fill:none;stroke:var(--gold);stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+.top{z-index:2;position:relative}
+.tomato{background:var(--tomato)}.plum{background:var(--plum)}.blue{background:var(--blue)}.teal{background:var(--teal)}.ink{background:var(--ink)}
+.hero{min-height:100svh;overflow:clip}
+.hero .top{min-height:100svh;padding:var(--gutter);display:flex;flex-direction:column;justify-content:space-between;gap:2.5rem}
+nav{display:flex;flex-wrap:wrap;gap:.4em 1.5em;justify-content:flex-end;font-weight:500}
+h1{font-size:clamp(5rem,21vw,24rem);letter-spacing:-.055em;margin-left:-.04em}
+.hero-b{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2rem clamp(2rem,6vw,6rem);align-items:end}
+.hero-b p{max-width:32em}
+.act{display:flex;flex-wrap:wrap;gap:.7em;align-items:stretch}
+.btn{display:inline-flex;align-items:center;font-weight:500;text-decoration:none;padding:.7em 1.1em;border-radius:3px;border:2px solid currentColor}
+.band .act{margin-top:clamp(16px,2vw,32px)}
+.btn:hover{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.cmd{user-select:all;display:inline-flex;align-items:center;background:var(--cream);color:var(--ink);padding:.85em 1.1em;font-size:1em;border-radius:3px}
+.band{overflow:clip}
+.band .in{position:relative;z-index:2;padding:clamp(28px,4vw,64px) var(--gutter) clamp(40px,6vw,100px);--dolly-perspective:1100px}
+.cap{display:flex;flex-wrap:wrap;gap:.2em 1.4em;align-items:baseline}
+.cap code{color:var(--pink)}
+.tomato .cap code{color:var(--cream)}
+.word{font-size:27vw;line-height:1;letter-spacing:-.055em;margin-left:-.04em;padding-bottom:.08em;--dolly-range:cover 14% cover 52%}
+.fly [data-dolly-pin]{z-index:2;display:flex;align-items:flex-end}
+.fly .say{position:relative;padding:var(--gutter);width:100%}
+.fly h2{max-width:9em} .fly h2,.how h2{font-size:var(--t-07)}
+.fly .say p{margin-top:1rem} .fly code{color:var(--pink)}
+.fly img{position:absolute;width:clamp(180px,34vw,620px);height:auto;aspect-ratio:4/3;object-fit:cover;margin:-12.75vw 0 0 -17vw}
+.track{overflow:clip;padding:clamp(60px,9vw,140px) 0}
+.track .top{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,3vw,44px)}
+.track .cap,.track .act{padding:0 var(--gutter)}
+.row{display:flex;gap:.42em;width:max-content;font-weight:700;font-size:clamp(4rem,11.5vw,12rem);line-height:.95;letter-spacing:-.045em;white-space:nowrap}
+.row span:nth-child(even){color:var(--pink)}
+.how{padding:clamp(80px,13vw,200px) var(--gutter)}
+.how ol{list-style:none;margin-top:clamp(2rem,5vw,5rem);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,32px)}
+.how li{background:var(--cream);color:var(--ink);padding:clamp(20px,2.4vw,40px);border-radius:3px;display:flex;flex-direction:column;gap:1.2rem}
+.how li h3{margin:0;font-weight:700;font-size:1.5em;line-height:1.1}
+.how li code{background:var(--well);padding:.9em 1em;overflow-wrap:anywhere}
+.how li p{margin-top:auto} .how .act{margin-top:clamp(2rem,4vw,4rem)}
+.end [data-dolly-pin]{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between}
+.end .line{margin:auto;max-height:66svh}
+.end footer{width:100%;padding:0 var(--gutter) clamp(20px,3vw,40px);display:flex;flex-wrap:wrap;gap:.6em 2em;justify-content:space-between;align-items:end}
+.end footer .act{width:100%;justify-content:center;margin-bottom:clamp(1rem,4svh,3rem)}
+.end footer p{max-width:34em;font-size:.86em}
+.end nav{font-size:.86em}
+@media (max-width:700px){
+  .hero-b,.how ol{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:31vw}
+  .word{font-size:29vw} .band .in{padding-block:44px 70px}
+  .fly img{width:62vw;margin:-23vw 0 0 -31vw}
+  .cmd{font-size:.86em}
 }
-.bill .wrap-ok{white-space:normal}
-
-/* Entrances play through eye level, the same timing as moves.html. The
-   library's default, entry 0% -> cover 35%, finishes while an element is
-   still in the bottom third of the screen. An element's centre crosses the
-   viewport's centre at exactly cover 50%, so a range symmetric about it is
-   half-played there: the reader sees the move happening, not its end state.
-   Exits keep their own range. */
-main [data-dolly]{--dolly-range:cover 30% cover 70%}
-
-/* ================= CHAPTERS ================= */
-.chapter{padding:clamp(90px,15vh,170px) 0 0}
-.chapter h2{margin:0;font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1;
-  font-size:var(--t-06)}
-.lede{max-width:52ch;color:#CFC7B7;margin:22px 0 0}
-.lede code,.pair p code{font-size:.88em;background:#24211D;padding:.1em .35em}
-
-/* Take a seat: the seat photograph beside the integration. */
-.seat{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
-.seat .ph{aspect-ratio:4/5;overflow:clip}
-.seat .ph img{width:100%;height:100%;object-fit:cover}
-.pair{margin-top:30px;display:grid;gap:14px}
-.pair pre{margin:0;background:#17150F;border:1px solid #2E2A24;color:#EDE8DC;padding:20px;
-  font-size:var(--t-02);line-height:1.7;white-space:pre-wrap}
-.pair pre .a{color:#FFE08A}.pair pre .t{color:#A9B9FF}
-.demo{border:1px solid #2E2A24;padding:26px;display:grid;place-items:center;min-height:200px;overflow:clip}
-.demo p{margin:0;font-weight:700;font-size:var(--t-06);text-transform:uppercase;letter-spacing:.04em;line-height:1}
-@media(max-width:760px){.seat{grid-template-columns:1fr}.seat .ph{aspect-ratio:4/3}}
-
-/* Now showing: a symmetrical tableau of stills, each playing its move. */
-.tableau{display:grid;grid-template-columns:1fr 1.25fr 1fr;grid-template-areas:"a c d" "b c e";
-  gap:clamp(10px,1.6vw,20px);margin-top:44px}
-.shot{margin:0;display:flex;flex-direction:column;gap:10px}
-.shot:nth-child(1){grid-area:a}.shot:nth-child(2){grid-area:b}.shot:nth-child(3){grid-area:c}
-.shot:nth-child(4){grid-area:d}.shot:nth-child(5){grid-area:e}
-.still{overflow:clip;aspect-ratio:4/3;background:#17150F}
-.shot:nth-child(3) .still{aspect-ratio:auto;flex:1;min-height:340px}
-.still img{width:100%;height:100%;object-fit:cover}
-.shot figcaption{font-size:var(--t-02);color:#CFC7B7}
-.shot figcaption code{color:var(--paper)}
-@media(max-width:760px){.tableau{grid-template-columns:1fr 1fr;grid-template-areas:"c c" "a b" "d e"}
-  .shot:nth-child(3) .still{min-height:0;aspect-ratio:4/3}}
-.more{margin:30px 0 0;font-size:var(--t-02)}
-
-/* If the projector breaks: the same shot twice, with and without motion. */
-.diptych{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.6vw,20px);margin-top:40px}
-.diptych figure{margin:0}
-.diptych .still{aspect-ratio:3/2}
-.diptych figcaption{margin-top:10px;font-size:var(--t-02);color:#CFC7B7}
-@media(max-width:620px){.diptych{grid-template-columns:1fr}}
-
-/* Running time */
-.runtime{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;max-width:760px;
-  border-top:1px solid #3A362F;border-bottom:1px solid #3A362F}
-.runtime div{padding:26px 4px}
-.runtime div + div{border-left:1px solid #3A362F;padding-left:26px}
-.runtime b{display:block;font-weight:700;font-size:var(--t-06);font-variant-numeric:tabular-nums}
-.runtime span{display:block;margin-top:4px;font-size:var(--t-02);color:#CFC7B7}
-.note{font-size:var(--t-00);color:#A39B8B;margin:14px 0 0;max-width:60ch}
-.note code{font-size:1em}
-
-/* Tickets: the box office, lit. */
-.tickets{position:relative;margin-top:clamp(100px,16vh,180px);overflow:clip;text-align:center;
-  padding:clamp(110px,18vh,200px) 0}
-.tickets > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tickets::after{content:"";position:absolute;inset:0;background:rgba(11,10,9,.72)}
-.tickets .wrap{position:relative;z-index:1}
-.tickets h2{margin:0;font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1;font-size:var(--t-08)}
-.tickets h2 + p{max-width:44ch;margin:20px auto 0;font-size:var(--t-04);text-wrap:balance}
-.tickets .row{margin-top:30px}
-.links{margin:30px auto 0;display:flex;gap:22px;justify-content:center;flex-wrap:wrap;font-size:var(--t-02)}
-
-footer{padding:34px 0 46px;text-align:center;color:#BDB5A5;font-size:var(--t-02)}
-footer p{margin:0 auto;max-width:62ch}
-footer .mark{color:var(--paper);display:block;margin-bottom:14px}
-footer .credit{margin-top:14px;font-size:var(--t-00);color:#8F8778}
+.note{font-size:.86em;max-width:34em}
+/* Without scroll timelines, or with motion off, the photos have nowhere to
+   fly from: they sit in a grid under the heading. */
+@supports not (animation-timeline:view()){
+  .fly [data-dolly-pin]{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(30%,150px),1fr))}
+  .fly .say{grid-column:1/-1;order:-1}
+  .fly img{position:static;width:100%;margin:0}
+}
+@media (prefers-reduced-motion:reduce),print{
+  .fly [data-dolly-pin]{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(30%,150px),1fr))}
+  .fly .say{grid-column:1/-1;order:-1}
+  .fly img{position:static;width:100%;margin:0}
+}
 </style>
 </head>
 <body>
-
-<header class="mast">
-  <div class="wrap">
-    <nav class="mast-l caps" aria-label="Site"><a href="moves.html">Moves</a><a href="agents.md">agents.md</a></nav>
-    <a class="mark" href="#top" aria-label="Dolly, home">Dolly</a>
-    <nav class="mast-r caps" aria-label="Elsewhere"><a href="https://github.com/eakbulut/dolly">GitHub</a><a href="https://www.npmjs.com/package/@dollyjs/core">npm</a></nav>
-  </div>
-</header>
-
-<main id="top">
-
-  <section class="screening" aria-labelledby="claim">
-    <div class="stage">
-      <img src="assets/photos/auditorium-1200.webp"
-           srcset="assets/photos/auditorium-1200.webp 1200w, assets/photos/auditorium-2400.webp 2400w"
-           sizes="max(100vw, 151svh)" alt="An empty cinema auditorium facing a blank screen" fetchpriority="high">
-      <div class="onscreen" data-dolly-exit="fade">
-        <h1 id="claim">Scroll animations in plain CSS</h1>
-        <p>Now showing in your stylesheet</p>
-      </div>
-    </div>
-    <div class="foot" data-dolly-exit="tilt-up">
-      <p class="sub">One attribute per element. No JavaScript, so there is nothing to load, block or break.</p>
-      <div class="row">
-        <code class="slate">&lt;h2 <span class="a">data-dolly="tilt-up"</span>&gt;</code>
-        <code class="cmd"><span class="p" aria-hidden="true">$</span><span class="c">npm i @dollyjs/core</span></code>
-      </div>
-      <p class="cdn">or one file: <a href="https://cdn.jsdelivr.net/npm/@dollyjs/core@0/src/dolly.min.css">cdn.jsdelivr.net/<wbr>npm/<wbr>@dollyjs/<wbr>core@0/<wbr>src/<wbr>dolly.min.css</a></p>
-      <dl class="bill">
-        <div><dt>Starring</dt><dd>34 moves, 13 exits</dd></div>
-        <div><dt>Directed by</dt><dd>Your browser</dd></div>
-        <div><dt>JavaScript</dt><dd>None</dd></div>
-        <div class="wrap-ok"><dt>Showing in</dt><dd>Chrome&nbsp;115&nbsp;· Safari&nbsp;26&nbsp;· Firefox&nbsp;159</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="seat">
-    <div class="wrap seat">
-      <div class="ph"><img src="assets/photos/seat-23.webp" alt="A red cinema seat with the number 23" loading="lazy" decoding="async" width="1200" height="795" data-dolly="dolly-in"></div>
-      <div>
-        <h2 id="seat">Take a seat.<br>Add one attribute.</h2>
-        <p class="lede">Put <code>data-dolly</code> on an element you already have and name a camera move. That is the whole integration: no wrapper, no provider, no init call. The title card you scrolled past left with <code>data-dolly-exit</code>.</p>
-        <div class="pair">
-          <pre><code><span class="t">&lt;link</span> rel="stylesheet"
-      href="dolly.css"<span class="t">&gt;</span>
-
-<span class="t">&lt;h2</span> <span class="a">data-dolly="crane"</span><span class="t">&gt;</span>
-  Enter the hero
-<span class="t">&lt;/h2&gt;</span></code></pre>
-          <div class="demo"><p data-dolly="crane">Enter the hero</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="showing">
-    <div class="wrap">
-      <h2 id="showing">Now showing.</h2>
-      <p class="lede">Each move is named for what a camera does. If you know the film term, you can guess the attribute.</p>
-      <div class="tableau">
-        <figure class="shot"><div class="still"><img src="assets/photos/audience.webp" alt="A full cinema audience" loading="lazy" decoding="async" width="800" height="533" data-dolly="tilt-up"></div>
-          <figcaption><code>tilt-up</code> rises into place</figcaption></figure>
-        <figure class="shot"><div class="still"><img src="assets/photos/aisle.webp" alt="Red seats either side of a lit aisle" loading="lazy" decoding="async" width="800" height="533" data-dolly="dolly-in"></div>
-          <figcaption><code>dolly-in</code> pushes in toward it</figcaption></figure>
-        <figure class="shot"><div class="still"><img src="assets/photos/red-house.webp" alt="Rows of red seats under a ceiling of lights" loading="lazy" decoding="async" width="900" height="1200" data-dolly="pan-left"></div>
-          <figcaption><code>pan-left</code> travels in from the right</figcaption></figure>
-        <figure class="shot"><div class="still"><img src="assets/photos/reels.webp" alt="Film reels on a projector" loading="lazy" decoding="async" width="800" height="450" data-dolly="crane"></div>
-          <figcaption><code>crane</code> lifts and settles</figcaption></figure>
-        <figure class="shot"><div class="still"><img src="assets/photos/popcorn.webp" alt="Red-striped boxes of popcorn" loading="lazy" decoding="async" width="800" height="533" data-dolly="roll"></div>
-          <figcaption><code>roll</code> rotates level</figcaption></figure>
-      </div>
-      <p class="more"><a href="moves.html">All 34 moves and 13 exits, playing as you scroll</a></p>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="projector">
-    <div class="wrap">
-      <h2 id="projector">If the projector breaks.</h2>
-      <p class="lede">Most scroll libraries set <code>opacity: 0</code> on your content and wait for JavaScript to bring it back. When the script fails, so does the page. Dolly keeps the hidden state inside the animation, so a browser that can&rsquo;t run it, or a reader who turned motion off, gets the page exactly as you wrote it.</p>
-      <div class="diptych">
-        <figure><div class="still"><img src="assets/photos/projector.webp" alt="A slide projector throwing a beam of light" loading="lazy" decoding="async" width="900" height="600" data-dolly="dolly-in"></div>
-          <figcaption>With scroll timelines: <code>dolly-in</code>.</figcaption></figure>
-        <figure><div class="still"><img src="assets/photos/projector.webp" alt="" loading="lazy" decoding="async" width="900" height="600"></div>
-          <figcaption>Without them: it&rsquo;s just there.</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="chapter" aria-labelledby="runtime">
-    <div class="wrap">
-      <h2 id="runtime">Running time.</h2>
-      <div class="runtime" data-dolly="reveal">
-        <div><b>0 kB</b><span>of JavaScript in Dolly</span></div>
-        <div><b>4.7 kB</b><span>of JavaScript in AOS</span></div>
-      </div>
-      <p class="note">This table wiped in with <code>reveal</code>. Sizes are minified and gzipped. Dolly is 2.7 kB of CSS; AOS 2.3.4 adds 2.2 kB of CSS to its JavaScript.</p>
-    </div>
-  </section>
-
-  <section class="tickets" aria-labelledby="tickets">
-    <img src="assets/photos/box-office.webp" alt="" loading="lazy" decoding="async" width="1600" height="1280">
-    <div class="wrap">
-      <h2 id="tickets">Tickets.</h2>
-      <p>One install. Then delete whichever scroll library you were using.</p>
-      <div class="row"><code class="cmd"><span class="p" aria-hidden="true">$</span><span class="c">npm i @dollyjs/core</span></code></div>
-      <p class="cdn">or one file: <a href="https://cdn.jsdelivr.net/npm/@dollyjs/core@0/src/dolly.min.css">cdn.jsdelivr.net/<wbr>npm/<wbr>@dollyjs/<wbr>core@0/<wbr>src/<wbr>dolly.min.css</a></p>
-      <nav class="links caps" aria-label="More"><a href="moves.html">Moves</a><a href="agents.md">agents.md</a><a href="https://github.com/eakbulut/dolly">GitHub</a><a href="https://www.npmjs.com/package/@dollyjs/core">npm</a></nav>
-    </div>
-  </section>
-
+<header class="hero tomato"><div class="top" data-dolly-exit="dolly-in" style="--dolly-range:exit 15% exit 85%">
+<nav aria-label="Site"><a href="moves.html">All 34 moves</a><a href="https://github.com/eakbulut/dolly">GitHub</a></nav>
+<h1>Go on, scroll.</h1>
+<div class="hero-b"><div><p class="moving">The big words do what they say, and your scrollbar is driving. Dolly is 34 scroll moves in one CSS file. There&rsquo;s no JavaScript on this page.</p>
+<p class="still calm">You have reduced motion turned on, so Dolly is holding everything still. It&rsquo;s 34 scroll moves in one CSS file, and it does this for your visitors too.</p>
+<p class="still old">This browser can&rsquo;t run scroll animations yet, so you get the page finished and standing still. In one that can, Dolly is 34 scroll moves in one CSS file.</p></div>
+<div class="act"><span class="cmd">npm i @dollyjs/core</span><a class="btn" href="moves.html">See all 34 moves</a></div></div>
+</div></header>
+<main>
+<section class="band plum"><div class="in" data-dolly-space><p class="cap"><code>data-dolly="push"</code><span>Comes at you from a long way back.</span></p>
+<h2 class="word" data-dolly="push" style="--dolly-z-from:-2600px">push</h2></div></section>
+<section class="band blue"><div class="in" data-dolly-space><p class="cap"><code>data-dolly="swing"</code><span>Turns to face you, like a door.</span></p>
+<h2 class="word" data-dolly="swing" style="--dolly-angle:-88deg">swing</h2></div></section>
+<section class="band teal"><div class="in" data-dolly-space><p class="cap"><code>data-dolly="tumble"</code><span>Tips over and lands flat.</span></p>
+<h2 class="word" data-dolly="tumble" style="--dolly-angle:82deg">tumble</h2></div></section>
+<section class="band tomato"><div class="in" data-dolly-space><p class="cap"><code>data-dolly="pull"</code><span>Starts too close, then backs off.</span></p>
+<h2 class="word" data-dolly="pull" style="--dolly-z-from:700px">pull</h2><div class="act"><a class="btn" href="moves.html">See the other 30</a><a class="btn" href="https://github.com/eakbulut/dolly">Read the docs</a></div></div></section>
+<section class="fly ink" data-dolly-scene style="--dolly-scene:220vh"><div data-dolly-pin data-dolly-space style="--dolly-perspective:900px">
+<img data-dolly="fly" data-dolly-on="scene" class="p0" src="assets/photos/seat-23.webp" alt="" width="1200" height="794" loading="lazy" decoding="async" style="left:calc(50% + 30vw);top:calc(50% + -24vh);--dolly-z-from:-900px;--dolly-range:entry 52% contain 42%">
+<img data-dolly="fly" data-dolly-on="scene" class="p1" src="assets/photos/projector.webp" alt="" width="900" height="599" loading="lazy" decoding="async" style="left:calc(50% + -30vw);top:calc(50% + -20vh);--dolly-z-from:-1300px;--dolly-range:entry 82% contain 52%">
+<img data-dolly="fly" data-dolly-on="scene" class="p2" src="assets/photos/popcorn.webp" alt="" width="800" height="533" loading="lazy" decoding="async" style="left:calc(50% + 32vw);top:calc(50% + 20vh);--dolly-z-from:-1500px;--dolly-range:contain 8% contain 66%">
+<img data-dolly="fly" data-dolly-on="scene" class="p3" src="assets/photos/audience.webp" alt="" width="800" height="533" loading="lazy" decoding="async" style="left:calc(50% + -34vw);top:calc(50% + 8vh);--dolly-z-from:-1700px;--dolly-range:contain 20% contain 78%">
+<img data-dolly="fly" data-dolly-on="scene" class="p4" src="assets/photos/red-house.webp" alt="" width="675" height="900" loading="lazy" decoding="async" style="left:calc(50% + 26vw);top:calc(50% + -14vh);--dolly-z-from:-1900px;--dolly-range:contain 32% contain 90%">
+<img data-dolly="fly" data-dolly-on="scene" class="p5" src="assets/photos/reels.webp" alt="" width="800" height="450" loading="lazy" decoding="async" style="left:calc(50% + -24vw);top:calc(50% + -24vh);--dolly-z-from:-2000px;--dolly-range:contain 42% contain 100%">
+<div class="say"><h2>Stay there. The photos come to you.</h2><p><code>data-dolly="fly"</code></p></div>
+</div></section>
+<section class="track teal"><div class="top">
+<p class="cap"><code>data-dolly="track"</code><span>You scroll down, these go sideways.</span></p>
+<p class="row" data-dolly="track" style="--dolly-track-from:0;--dolly-track-to:-45%;--dolly-range:cover 0% cover 100%"><span>fade</span> <span>tilt-up</span> <span>tilt-down</span> <span>pan-left</span> <span>pan-right</span> <span>dolly-in</span> <span>dolly-out</span> <span>crane</span> <span>rack</span> <span>whip</span> <span>reveal</span> <span>wipe-up</span></p>
+<p class="row" data-dolly="track" style="--dolly-track-from:-45%;--dolly-track-to:0;--dolly-range:cover 0% cover 100%"><span>roll</span> <span>progress</span> <span>travel</span> <span>parallax</span> <span>zoom</span> <span>beat</span> <span>beat-in</span> <span>hold</span> <span>iris</span> <span>track</span> <span>mask</span></p>
+<p class="row" data-dolly="track" style="--dolly-track-from:0;--dolly-track-to:-45%;--dolly-range:cover 0% cover 100%"><span>letter</span> <span>push</span> <span>pull</span> <span>swing</span> <span>tumble</span> <span>fly</span> <span>drop</span> <span>pass</span> <span>sequence</span> <span>draw</span> <span>count</span></p>
+<div class="act"><a class="btn" href="moves.html">Try them all</a><span class="cmd">npm i @dollyjs/core</span></div>
+</div></section>
+<section class="band blue"><div class="in"><p class="cap"><code>data-dolly="crane" data-dolly-play</code><span>This one doesn&rsquo;t follow your scroll. It starts when it arrives and finishes on its own.</span></p>
+<h2 class="word" data-dolly="crane" data-dolly-play>once</h2>
+<p class="note">Chrome and Edge 146 and up. Everywhere else it follows the scroll like the others.</p></div></section>
+<section class="how plum"><div class="top"><h2>Three steps. You&rsquo;re already good at the last one.</h2>
+<ol data-dolly-stagger data-dolly-space style="--dolly-step:5%">
+<li data-dolly="swing" style="--dolly-angle:-55deg;--dolly-range:cover 8% cover 38%"><h3>Add the file</h3><code>@import "@dollyjs/core";</code><p>3.1 kB gzipped, minified. Nothing to start up.</p></li>
+<li data-dolly="swing" style="--dolly-angle:-55deg;--dolly-range:cover 8% cover 38%"><h3>Name a move</h3><code>&lt;h2 data-dolly="swing"&gt;</code><p>Put it on markup you already have.</p></li>
+<li data-dolly="swing" style="--dolly-angle:-55deg;--dolly-range:cover 8% cover 38%"><h3>Scroll</h3><code>Chrome 115, Safari 26, Firefox 159</code><p>Older browser, or motion turned off? The page shows up finished.</p></li>
+</ol>
+<div class="act"><span class="cmd">npm i @dollyjs/core</span><a class="btn" href="https://github.com/eakbulut/dolly">Read the docs</a></div></div></section>
 </main>
-
-<footer>
-  <div class="wrap">
-    <span class="mark">Dolly</span>
-    <p>Named for the camera cart.</p>
-    <p class="credit">Photographs from Unsplash.</p>
-  </div>
-</footer>
-
+<section class="end tomato" data-dolly-scene style="--dolly-scene:260vh"><div data-dolly-pin>
+<svg class="line" viewBox="180 55 675 520" role="img" aria-label="dolly, in handwriting"><path data-dolly="draw" data-dolly-on="scene" style="--dolly-range:entry 70% contain 88%" pathLength="1" d="M243.0 276.0C240.8 276.6 233.9 278.0 229.7 279.9C225.5 281.7 221.4 284.1 217.7 286.9C214.1 289.7 210.7 293.1 207.9 296.7C205.1 300.3 202.6 304.4 200.8 308.7C198.9 312.9 197.5 317.4 196.7 321.9C195.9 326.5 195.5 331.3 196.0 335.8C196.5 340.3 197.6 345.3 199.8 349.1C202.1 352.9 205.7 356.8 209.6 358.7C213.5 360.6 218.8 361.2 223.1 360.5C227.5 359.7 231.9 357.1 235.5 354.4C239.1 351.7 242.1 347.8 244.9 344.1C247.6 340.4 249.9 336.3 252.1 332.2C254.3 328.2 256.2 323.9 258.2 319.7C260.1 315.5 262.0 311.2 263.8 307.0C265.6 302.7 267.4 298.4 269.1 294.1C270.8 289.8 272.5 285.5 274.1 281.1C275.7 276.8 277.3 272.4 278.9 268.0C280.4 263.6 281.9 259.2 283.3 254.8C284.7 250.4 286.1 246.0 287.4 241.5C288.7 237.1 290.0 232.6 291.2 228.1C292.4 223.6 293.5 219.1 294.5 214.6C295.6 210.1 296.5 205.5 297.4 201.0C298.3 196.4 299.2 191.9 299.9 187.3C300.6 182.7 301.3 178.1 301.8 173.5C302.4 168.9 302.8 164.3 303.2 159.6C303.5 155.0 303.7 150.3 303.8 145.7C303.8 141.1 303.8 136.4 303.4 131.8C303.0 127.2 302.7 122.4 301.2 118.1C299.7 113.8 297.8 108.5 294.6 106.0C291.3 103.5 285.6 101.9 281.7 102.8C277.8 103.8 274.0 108.0 271.2 111.5C268.4 115.1 266.8 119.7 265.1 124.0C263.4 128.3 262.3 132.9 261.2 137.4C260.1 141.9 259.2 146.4 258.4 151.0C257.6 155.6 257.0 160.2 256.5 164.8C255.9 169.4 255.5 174.0 255.1 178.7C254.7 183.3 254.4 187.9 254.2 192.6C254.0 197.2 253.9 201.8 253.9 206.5C253.8 211.1 253.8 215.8 253.9 220.4C254.0 225.0 254.1 229.7 254.4 234.3C254.6 239.0 254.9 243.6 255.2 248.2C255.6 252.8 256.0 257.5 256.5 262.1C257.0 266.7 257.5 271.3 258.1 275.9C258.7 280.5 259.4 285.1 260.1 289.7C260.9 294.3 261.7 298.8 262.7 303.4C263.6 307.9 264.6 312.5 265.8 316.9C267.1 321.4 268.3 325.9 269.9 330.2C271.5 334.6 273.2 339.0 275.5 343.0C277.9 346.9 280.5 351.1 283.8 354.1C287.2 357.2 291.3 360.0 295.6 361.2C299.9 362.5 305.0 362.4 309.4 361.5C313.7 360.5 318.0 358.0 321.8 355.4C325.5 352.7 328.8 349.3 331.9 345.8C335.0 342.4 337.7 338.6 340.3 334.7C342.9 330.9 345.3 326.9 347.6 322.9C350.0 318.9 352.0 314.7 354.5 310.8C356.9 306.8 359.3 302.8 362.2 299.2C365.0 295.6 368.2 292.1 371.7 289.0C375.2 286.0 381.1 282.3 383.0 281.0C381.1 282.3 375.1 286.0 371.6 289.1C368.2 292.1 364.9 295.6 362.2 299.3C359.5 303.0 357.0 307.2 355.4 311.5C353.8 315.8 352.8 320.5 352.6 325.1C352.3 329.6 352.9 334.5 354.1 338.9C355.4 343.3 357.5 347.7 360.1 351.4C362.8 355.1 366.4 358.5 370.3 360.9C374.1 363.3 378.8 365.0 383.3 365.8C387.7 366.5 392.7 366.4 397.1 365.6C401.6 364.7 406.2 363.0 410.1 360.7C414.1 358.3 417.7 355.1 420.7 351.7C423.7 348.2 426.2 344.0 428.1 339.8C430.0 335.7 431.2 331.0 432.0 326.5C432.8 322.0 433.1 317.2 432.9 312.6C432.7 308.0 432.2 303.2 430.8 298.8C429.3 294.5 427.4 289.3 424.2 286.6C421.0 284.0 415.1 281.7 411.6 282.8C408.1 283.9 404.7 289.3 403.5 293.4C402.3 297.4 403.2 302.8 404.3 307.2C405.5 311.6 407.8 315.9 410.5 319.6C413.2 323.3 416.6 326.8 420.4 329.4C424.1 332.1 428.4 334.2 432.8 335.6C437.2 336.9 442.0 337.6 446.6 337.5C451.2 337.5 455.9 336.7 460.3 335.2C464.6 333.8 468.9 331.5 472.7 328.8C476.4 326.2 479.8 322.8 482.8 319.3C485.9 315.9 488.5 311.9 491.1 308.1C493.6 304.2 495.9 300.1 498.2 296.1C500.5 292.0 502.7 287.9 504.8 283.8C507.0 279.7 509.1 275.5 511.1 271.3C513.2 267.2 515.2 262.9 517.1 258.7C519.0 254.5 520.9 250.2 522.7 245.9C524.5 241.7 526.3 237.3 528.0 233.0C529.7 228.7 531.3 224.3 532.8 219.9C534.4 215.5 535.9 211.1 537.3 206.7C538.7 202.2 540.0 197.8 541.2 193.3C542.5 188.8 543.6 184.3 544.7 179.8C545.7 175.2 546.7 170.7 547.6 166.1C548.4 161.5 549.2 156.9 549.8 152.3C550.3 147.7 550.8 143.1 551.1 138.4C551.4 133.8 551.6 129.1 551.5 124.5C551.5 119.8 551.4 115.2 550.9 110.5C550.4 105.9 550.0 101.2 548.6 96.8C547.3 92.4 545.8 87.4 543.0 84.1C540.1 80.8 535.6 77.3 531.5 76.9C527.5 76.4 522.2 78.7 518.7 81.3C515.2 83.8 512.6 88.3 510.3 92.3C508.0 96.3 506.5 100.8 505.0 105.2C503.4 109.6 502.2 114.1 501.1 118.6C499.9 123.1 498.9 127.7 498.0 132.2C497.1 136.8 496.3 141.4 495.6 146.0C494.9 150.6 494.3 155.2 493.7 159.8C493.1 164.4 492.6 169.1 492.2 173.7C491.7 178.3 491.3 183.0 491.0 187.6C490.7 192.2 490.4 196.9 490.2 201.5C490.0 206.2 489.9 210.8 489.8 215.5C489.7 220.1 489.6 224.8 489.7 229.4C489.7 234.1 489.8 238.8 489.9 243.4C490.1 248.1 490.3 252.7 490.6 257.4C490.8 262.0 491.2 266.6 491.6 271.3C492.0 275.9 492.5 280.5 493.1 285.2C493.7 289.8 494.3 294.4 495.2 299.0C496.0 303.5 496.8 308.1 497.9 312.6C499.0 317.2 500.2 321.7 501.6 326.1C503.1 330.5 504.7 334.9 506.7 339.1C508.7 343.3 510.9 347.5 513.8 351.1C516.6 354.7 519.9 358.4 523.7 360.8C527.6 363.1 532.3 364.9 536.8 365.4C541.2 365.8 546.2 364.8 550.4 363.2C554.7 361.7 558.7 358.9 562.3 356.0C565.9 353.2 569.1 349.6 572.1 346.1C575.1 342.6 577.8 338.7 580.4 334.9C583.1 331.1 585.4 327.0 587.8 323.1C590.2 319.1 592.5 315.0 594.8 311.0C597.1 306.9 599.4 302.9 601.7 298.8C604.0 294.8 606.3 290.7 608.5 286.6C610.7 282.5 612.8 278.4 614.9 274.2C617.0 270.1 619.0 265.9 620.9 261.6C622.9 257.4 624.8 253.2 626.6 248.9C628.5 244.6 630.3 240.3 632.0 236.0C633.7 231.7 635.3 227.3 636.9 222.9C638.5 218.6 640.0 214.2 641.5 209.7C642.9 205.3 644.3 200.9 645.5 196.4C646.8 191.9 648.0 187.4 649.1 182.9C650.2 178.4 651.3 173.8 652.2 169.3C653.1 164.7 653.9 160.1 654.5 155.5C655.2 150.9 655.7 146.3 656.1 141.7C656.4 137.0 656.7 132.4 656.7 127.7C656.8 123.1 656.7 118.4 656.4 113.8C656.0 109.1 655.6 104.4 654.6 99.9C653.5 95.4 652.4 90.5 649.9 86.8C647.5 83.1 643.8 78.8 639.9 77.6C635.9 76.3 630.3 77.3 626.5 79.3C622.7 81.3 619.7 85.7 617.1 89.5C614.6 93.3 612.9 97.8 611.2 102.1C609.6 106.5 608.3 111.0 607.1 115.5C605.9 119.9 604.8 124.5 603.9 129.0C602.9 133.6 602.1 138.2 601.3 142.8C600.6 147.4 599.9 152.0 599.3 156.6C598.7 161.2 598.2 165.8 597.7 170.4C597.2 175.1 596.8 179.7 596.5 184.4C596.1 189.0 595.8 193.6 595.6 198.3C595.4 202.9 595.2 207.6 595.0 212.2C594.9 216.9 594.9 221.5 594.9 226.2C594.9 230.8 594.9 235.5 595.0 240.2C595.1 244.8 595.3 249.5 595.5 254.1C595.8 258.7 596.1 263.4 596.5 268.0C596.9 272.7 597.3 277.3 597.9 281.9C598.5 286.5 599.1 291.2 599.8 295.7C600.6 300.3 601.4 304.9 602.4 309.5C603.4 314.0 604.5 318.5 605.9 323.0C607.2 327.4 608.7 331.9 610.6 336.1C612.4 340.4 614.4 344.7 617.1 348.5C619.7 352.3 622.7 356.1 626.3 358.9C629.9 361.6 634.4 364.0 638.7 364.9C643.1 365.8 648.2 365.4 652.6 364.3C656.9 363.1 661.2 360.6 664.9 358.0C668.7 355.4 672.0 352.0 675.2 348.6C678.4 345.2 681.2 341.4 683.9 337.7C686.7 334.0 689.3 330.1 691.7 326.1C694.1 322.1 696.4 318.0 698.4 313.9C700.4 309.7 702.2 305.4 704.0 301.0C705.7 296.7 707.2 292.3 708.9 288.0C710.6 283.7 713.2 277.2 714.0 275.0C713.2 277.2 710.5 283.6 708.9 287.9C707.4 292.3 705.8 296.6 704.5 301.1C703.2 305.5 702.0 310.0 701.3 314.6C700.6 319.1 700.1 323.8 700.2 328.4C700.4 333.0 700.9 337.8 702.3 342.1C703.8 346.3 705.9 351.0 709.0 354.1C712.1 357.2 716.6 359.9 720.9 360.8C725.1 361.7 730.3 361.0 734.5 359.4C738.6 357.9 742.5 354.7 745.8 351.5C749.1 348.4 751.7 344.4 754.1 340.5C756.6 336.6 758.6 332.4 760.4 328.1C762.3 323.9 763.9 319.5 765.3 315.1C766.6 310.7 767.8 306.2 768.7 301.7C769.7 297.2 770.6 290.3 771.0 288.0C770.7 290.3 769.7 297.3 769.0 301.9C768.4 306.5 767.8 311.1 767.3 315.8C766.8 320.4 766.4 325.1 766.1 329.8C765.8 334.4 765.6 339.1 765.3 343.8C765.1 348.4 764.9 353.1 764.7 357.8C764.4 362.4 764.2 367.1 763.9 371.8C763.7 376.4 763.5 381.1 763.3 385.8C763.1 390.4 762.9 395.1 762.9 399.8C762.8 404.4 762.8 409.1 762.8 413.8C762.8 418.5 763.0 423.1 763.1 427.8C763.2 432.5 763.4 437.1 763.4 441.8C763.5 446.5 763.6 451.2 763.6 455.8C763.6 460.5 763.5 465.2 763.3 469.8C763.2 474.5 762.9 479.2 762.6 483.8C762.3 488.5 761.9 493.2 761.3 497.8C760.8 502.4 760.1 507.1 759.3 511.7C758.4 516.3 757.5 520.9 756.1 525.3C754.7 529.8 753.2 534.3 751.1 538.4C748.9 542.5 746.4 546.8 743.0 549.8C739.6 552.8 735.1 555.7 730.9 556.4C726.6 557.1 721.1 556.2 717.4 554.0C713.6 551.8 710.5 547.5 708.5 543.4C706.5 539.4 705.9 534.4 705.4 529.8C705.0 525.2 705.4 520.5 705.9 515.8C706.4 511.2 707.3 506.6 708.3 502.0C709.3 497.5 710.5 493.0 711.9 488.5C713.2 484.0 714.8 479.6 716.4 475.2C718.0 470.8 719.8 466.5 721.6 462.2C723.5 457.9 725.5 453.7 727.5 449.5C729.6 445.3 731.7 441.1 734.0 437.1C736.3 433.0 738.6 428.9 741.1 425.0C743.5 421.0 746.1 417.1 748.8 413.2C751.4 409.4 754.2 405.6 757.1 402.0C760.0 398.3 763.0 394.7 766.0 391.2C769.1 387.6 772.2 384.2 775.4 380.8C778.6 377.3 781.9 374.0 785.1 370.6C788.3 367.2 791.5 363.8 794.7 360.4C797.9 357.0 801.0 353.5 804.1 350.0C807.1 346.5 810.1 342.9 813.0 339.2C815.8 335.5 818.6 331.7 821.2 327.8C823.8 324.0 826.3 320.0 828.8 316.0C831.2 312.0 834.8 306.0 836.0 304.0"/></svg>
+<footer class="top"><div class="act"><span class="cmd">npm i @dollyjs/core</span><a class="btn" href="moves.html">See all 34 moves</a></div><p>Named after the camera cart. If you were hoping for Dolly Parton, her <a href="https://imaginationlibrary.com">Imagination Library</a> mails free books to children. Photos from Unsplash.</p>
+<nav aria-label="Footer"><a href="moves.html">Moves</a><a href="agents.md">agents.md</a><a href="https://github.com/eakbulut/dolly">GitHub</a><a href="https://www.npmjs.com/package/@dollyjs/core">npm</a></nav></footer>
+</div></section>
 </body>
 </html>

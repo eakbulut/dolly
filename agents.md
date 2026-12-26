@@ -34,13 +34,15 @@ stylesheet.
 
 That is a complete, working use. Everything below is refinement.
 
-Four attributes and a set of custom properties:
+Six attributes and a set of custom properties:
 
 | Attribute | Values | Purpose |
 | --- | --- | --- |
 | `data-dolly` | one of the 34 move names | what the element does |
 | `data-dolly-exit` | one of the 13 exit names | how the element leaves |
 | `data-dolly-on` | `scene`, `page` | which timeline drives it (default: the element's own trip across the viewport) |
+| `data-dolly-when` | `early`, `middle`, `late`, `end` | where on the screen entrances play; inherits, so set it once on a container |
+| `data-dolly-play` | no value | the move plays once on arrival instead of following the scroll |
 | `data-dolly-ease` | `linear`, `out`, `in-out`, `out-expo`, `out-back` | easing preset |
 
 Structural attributes: `data-dolly-scene`, `data-dolly-pin`, `data-dolly-space`,
@@ -145,6 +147,32 @@ entrance means nothing there and will not do what it looks like it does.
 `progress` and `travel` always read the page scroller and ignore
 `data-dolly-on`.
 
+## When it plays
+
+Default to nothing: `early` suits most sections. Reach for these when they fit.
+
+| Situation | Use |
+| --- | --- |
+| the move is over before the reader looks at it | `data-dolly-when="middle"` |
+| a dense grid of cards | `data-dolly-when="late"` |
+| a footer, or the last section of the page | `data-dolly-when="end"`, or it never finishes |
+| the user wants "animate when it scrolls into view" | `data-dolly-play` |
+
+`data-dolly-play` can go on one element or on a container. It works on the 13
+entrances and on `push`, `pull`, `swing`, `tumble`, `hold`, `iris`, `letter`,
+`draw` and `count`; other moves ignore it. Set `--dolly-duration` for speed. It
+needs Chrome or Edge 146; other browsers follow the scroll, so never describe
+it to the user as working everywhere.
+
+## Cost
+
+Use only transform and opacity by default. These moves draw the element again
+on every frame: `rack`, `whip`, `beat-in`, `reveal`, `wipe-up`, `iris`, `mask`,
+`sequence`, `letter`, `draw`, `count`, and the `rack`, `whip`, `reveal` and
+`wipe-up` exits. Use at most one or two on screen at once. Never put one on
+every card in a grid or on a full-width image. In a pinned scene use at most
+six moving layers. Never add `will-change`.
+
 ## Pinned scenes
 
 A scene is a tall track that pins its child and scrubs moves through it. This
@@ -187,9 +215,9 @@ along the same timeline:
 </div>
 ```
 
-`data-dolly-stagger="center"` cascades outward from the middle; `"edges"` lands
-the outermost pair last. Offsets are defined for the first eight children;
-beyond that they share the last step.
+`data-dolly-stagger="center"` starts in the middle; `"edges"` starts with the
+outermost pair. In a grid, set `--dolly-per-row` to the column count so each row
+starts its own cascade. The ninth child onward share the last step.
 
 ## Knobs
 
@@ -199,6 +227,10 @@ Set as inline styles or in your own CSS.
 | --- | --- | --- |
 | `--dolly-range` | any move or exit | the move's own range |
 | `--dolly-ease` | any move or exit | `linear` |
+| `--dolly-axis` | anything inside a sideways scroller: set `inline` | `block` |
+| `--dolly-duration` | `data-dolly-play` | `.6s`; `1.4s` for `draw`, `count` |
+| `--dolly-step`, `--dolly-per-row` | `data-dolly-stagger` | `6%`, one long row |
+| `--dolly-delay` | `data-dolly-stagger` with `data-dolly-play` | `80ms` |
 | `--dolly-scene` | `data-dolly-scene` | `300vh` |
 | `--dolly-depth` | `parallax` | `4rem` |
 | `--dolly-zoom` | `zoom` | `1.12` |
@@ -240,7 +272,8 @@ There is no Tailwind plugin and none is needed.
    single digits and add rows.
 
 5. **A parent with `overflow: hidden` becomes its own scroll container** and
-   pins the move at its end state. Use `overflow: clip`.
+   pins the move at its end state. Use `overflow: clip`. This includes
+   `overflow-x: hidden` on a page wrapper.
 
 6. **`letter` changes the text's width**, so a wrapping line reflows mid-scrub.
    Put it on a `white-space: nowrap` line sized to fit at its widest tracking.
@@ -254,8 +287,8 @@ There is no Tailwind plugin and none is needed.
 9. **Match the range to the layout.** The default `entry 0% cover 35%` suits a
    section that owns the screen. In a dense grid the reader scans the middle,
    and an element's centre crosses the viewport's centre at exactly
-   `cover 50%` — so use `--dolly-range: cover 30% cover 70%` there and the
-   move is half-played at eye level. Never apply a `cover` range to `progress`
+   `cover 50%` — so use `data-dolly-when="late"` there and the move is
+   half-played at eye level. Never apply a `cover` range to `progress`
    or `travel`.
 
 10. **Exits follow their own rules.** Never put `data-dolly` and

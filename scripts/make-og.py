@@ -7,9 +7,10 @@ The move and exit counts are READ FROM src/dolly.css, never typed here. The
 card once said "31 moves" while the library shipped 34, which is the kind of
 thing nobody notices until it is the image on a link somebody posts.
 
-The card is the homepage's first screen: the auditorium photograph with the
-claim on the cinema screen and the credits in the seats. Jost is the variable font from a local
-google/fonts checkout (one `wght` axis); set DOLLY_JOST to use another copy.
+The card is the homepage's first screen: the headline on tomato, with the
+drawn line from assets/dolly-word.svg as the signature. Jost is the variable
+font from a local google/fonts checkout (one `wght` axis); set DOLLY_JOST to
+use another copy.
 """
 
 import os
@@ -26,8 +27,7 @@ FONT = os.environ.get('DOLLY_JOST') or os.path.expanduser(
     '~/Library/Fonts/fonts/ofl/jost/Jost[wght].ttf')
 
 W, H = 1200, 630
-BLUE, WHITE = (43, 75, 232), (255, 255, 255)      # --accent, and type on it
-PAPER, PALE = (243, 238, 227), (189, 181, 165)     # --paper; the credit labels
+TOMATO, CREAM, GOLD = (204, 50, 30), (255, 240, 214), (255, 200, 87)   # site.css
 
 SS = 3  # supersample: Pillow has no antialiasing on shapes
 
@@ -48,19 +48,29 @@ def font(size, weight):
     return f
 
 
-def centred(d, y, text, f, fill, tracking=0):
-    """Draw text centred on the card, with letter-spacing in px."""
-    widths = [d.textlength(c, font=f) for c in text]
-    total = sum(widths) + tracking * SS * (len(text) - 1)
-    x = (W * SS - total) / 2
-    for c, w in zip(text, widths):
-        d.text((x, y * SS), c, font=f, fill=fill)
-        x += w + tracking * SS
+def tracked(d, x, y, text, f, fill, em):
+    """Text with letter-spacing in em, which Pillow does not do itself."""
+    x *= SS
+    for a, b in zip(text, text[1:] + ' '):
+        d.text((x, y * SS), a, font=f, fill=fill, anchor='ls')
+        x += d.textlength(a + b, font=f) - d.textlength(b, font=f) + em * f.size
 
 
-PHOTO = os.path.join(ROOT, 'assets', 'photos', 'auditorium-2400.webp')
-# The screen inside that photograph, as fractions of its width and height.
-SCREEN = (0.214, 0.188, 0.740, 0.524)
+def signature(d, x, y, scale):
+    """The one-stroke word, drawn as a run of round dabs along its curves."""
+    svg = open(os.path.join(ROOT, 'assets', 'dolly-word.svg'), encoding='utf-8').read()
+    path = re.search(r'\sd="M([^"]+)"', svg).group(1)
+    n = [float(v) for v in re.findall(r'-?\d+\.?\d*', path)]
+    assert set(re.findall(r'[A-Za-z]', path)) == {'C'}, 'expected one move and absolute curves'
+    p, r = (n[0], n[1]), 16 * scale / 2 * SS
+    for k in range(2, len(n), 6):
+        a, b, c = (n[k], n[k + 1]), (n[k + 2], n[k + 3]), (n[k + 4], n[k + 5])
+        for t in (q / 60 for q in range(61)):
+            u = 1 - t
+            px, py = (u**3 * p[i] + 3 * u * u * t * a[i] + 3 * u * t * t * b[i] + t**3 * c[i] for i in (0, 1))
+            cx, cy = (x + (px - 180) * scale) * SS, (y + (py - 55) * scale) * SS
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=GOLD)
+        p = c
 
 
 def main():
@@ -70,46 +80,13 @@ def main():
 
     moves, exits = count('data-dolly'), count('data-dolly-exit')
 
-    # The homepage's first screen: the empty auditorium, the claim on the
-    # cinema screen, the credits in the dark seats underneath.
-    photo = Image.open(PHOTO).convert('RGB')
-    pw, ph = photo.size
-    crop_h = round(pw * H / W)
-    top = round(ph * 0.06)
-    photo = photo.crop((0, top, pw, top + crop_h)).resize((W * SS, H * SS), Image.LANCZOS)
-    im = photo
+    im = Image.new('RGB', (W * SS, H * SS), TOMATO)
     d = ImageDraw.Draw(im)
-    sx0, sx1 = SCREEN[0] * W, SCREEN[2] * W
-    sy0 = (SCREEN[1] * ph - top) / crop_h * H
-    sy1 = (SCREEN[3] * ph - top) / crop_h * H
-    cx = (sx0 + sx1) / 2
-
-    def centred_at(y, text, f, fill, tracking=0, x_mid=cx):
-        widths = [d.textlength(c, font=f) for c in text]
-        total = sum(widths) + tracking * SS * (len(text) - 1)
-        x = x_mid * SS - total / 2
-        for c, w in zip(text, widths):
-            d.text((x, y * SS), c, font=f, fill=fill)
-            x += w + tracking * SS
-
-    ink = (27, 26, 23)
-    mid = (sy0 + sy1) / 2
-    centred_at(mid - 92, 'DOLLY', font(15, 700), (58, 56, 51), tracking=7)
-    centred_at(mid - 58, 'SCROLL ANIMATIONS', font(48, 700), ink, tracking=1)
-    centred_at(mid + 0, 'IN PLAIN CSS', font(48, 700), ink, tracking=1)
-    centred_at(mid + 66, 'NOW SHOWING IN YOUR STYLESHEET', font(13, 500), (58, 56, 51), tracking=4)
-
-    # darken the seats so the credits read, then set them
-    shade = Image.new('L', (W * SS, H * SS), 0)
-    sd = ImageDraw.Draw(shade)
-    for y in range(H * SS):
-        t = max(0.0, (y / (H * SS) - 0.62) / 0.38)
-        sd.line([(0, y), (W * SS, y)], fill=round(225 * min(1.0, t)))
-    im = Image.composite(Image.new('RGB', im.size, (11, 10, 9)), im, shade)
-    d = ImageDraw.Draw(im)
-    centred_at(548, 'STARRING  ·  DIRECTED BY  ·  JAVASCRIPT', font(14, 500), PALE, tracking=4, x_mid=W / 2)
-    centred_at(572, f'{moves} MOVES, {exits} EXITS  ·  YOUR BROWSER  ·  NONE',
-               font(20, 700), PAPER, tracking=3, x_mid=W / 2)
+    tracked(d, 58, 230, 'Go on,', font(236, 700), CREAM, -.05)
+    tracked(d, 58, 432, 'scroll.', font(236, 700), CREAM, -.05)
+    tracked(d, 66, 536, f'{moves} scroll moves and {exits} exits', font(38, 500), CREAM, 0)
+    tracked(d, 66, 582, 'in one CSS file', font(38, 500), CREAM, 0)
+    signature(d, 800, 318, .49)
 
     im = im.resize((W, H), Image.LANCZOS)
 

@@ -9,96 +9,96 @@
 <meta property="og:description" content="All 34 moves and 13 exits, each one playing as you scroll past it.">
 <meta property="og:url" content="https://usedolly.dev/moves.html">
 <link rel="canonical" href="https://usedolly.dev/moves.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Dolly%22%3E%20%3Cstyle%3E.r%7Bstroke%3A%230B0B0C%7D%40media%28prefers-color-scheme%3Adark%29%7B.r%7Bstroke%3A%23F2F2EE%7D%7D%3C%2Fstyle%3E%20%3Cpath%20class%3D%22r%22%20d%3D%22M9.5%203v26M22.5%203v26%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Crect%20x%3D%224.5%22%20y%3D%2212.5%22%20width%3D%2223%22%20height%3D%228.5%22%20rx%3D%222.4%22%20fill%3D%22%232B4BE8%22%2F%3E%20%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Dolly%22%3E%20%3Cstyle%3E.r%7Bstroke%3A%230B0B0C%7D%40media%28prefers-color-scheme%3Adark%29%7B.r%7Bstroke%3A%23F2F2EE%7D%7D%3C%2Fstyle%3E%20%3Cpath%20class%3D%22r%22%20d%3D%22M9.5%203v26M22.5%203v26%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Crect%20x%3D%224.5%22%20y%3D%2212.5%22%20width%3D%2223%22%20height%3D%228.5%22%20rx%3D%222.4%22%20fill%3D%22%23CC321E%22%2F%3E%20%3C%2Fsvg%3E">
 <link rel="preload" href="assets/fonts/jost-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="src/dolly.css">
+<link rel="stylesheet" href="src/dolly.min.css">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-/* Tokens and fonts come from assets/site.css, shared with index.html. This
-   page is deliberately the calm half of the site: the homepage sells, this
-   one answers "which move do I want?" */
+/* Tokens and fonts come from assets/site.css, shared with index.html. Same
+   colour fields as the homepage, one per group, with the moves on cream
+   cards: this is the page people look things up on, so it sits still. */
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
-  font-size:var(--t-03);line-height:1.5;-webkit-font-smoothing:antialiased}
-img,svg{display:block;max-width:100%}
-.wrap{max-width:1320px;margin:0 auto;padding:0 var(--gutter)}
-.label{font-family:var(--mono);font-size:var(--t-00);line-height:1.1;letter-spacing:.02em}
-a{color:inherit}
+body{margin:0;background:var(--tomato);color:var(--cream);font:400 var(--t-03)/1.45 var(--display);
+  overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1,h2{font-weight:700;line-height:.92;letter-spacing:-.035em;text-wrap:balance}
+svg{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:.2em}
+code{font-family:var(--mono);font-size:.82em}
+.wrap{max-width:1600px;margin:0 auto;padding-inline:var(--gutter)}
 
 /* ---------- masthead ---------- */
-.top{border-bottom:1px solid var(--rule);background:var(--paper);
-  position:sticky;top:0;z-index:10}
-.top .wrap{display:flex;align-items:center;gap:clamp(12px,2vw,28px);
-  min-height:58px;flex-wrap:wrap}
-.home{font-weight:700;font-size:15px;letter-spacing:.32em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
-/* Sheds to the right at narrow widths rather than wrapping the brand. */
-.top nav{display:flex;gap:clamp(10px,1.4vw,20px);margin-left:auto;flex-wrap:wrap}
-.top nav a{font-family:var(--mono);font-size:var(--t-00);letter-spacing:.02em;
-  color:var(--ink-soft);text-decoration:none;padding:4px 0}
-.top nav a:hover{color:var(--accent)}
-@media(max-width:700px){.top nav{display:none}}
+.top{position:sticky;top:0;z-index:10;background:var(--tomato)}
+.top .wrap{display:flex;align-items:center;gap:1.5em;min-height:58px;font-weight:500;font-size:var(--t-02)}
+.home{font-weight:700;font-size:1.5em;letter-spacing:-.04em;text-decoration:none}
+.top nav{display:flex;gap:1.3em;margin-left:auto}
+.top nav a{text-decoration:none;padding:.4em 0}
+.top nav a:hover{text-decoration:underline}
+/* Sheds rather than wraps: the index below has every one of these links. */
+@media(max-width:60rem){.top nav a:not(.keep){display:none}}
 
-.lede{padding:clamp(48px,9vh,110px) 0 clamp(30px,5vh,60px)}
-.lede h1{font-size:var(--t-06);line-height:1.02;letter-spacing:-.03em;margin:0 0 14px;
-  max-width:18ch;font-weight:700}
-.lede p{margin:0;max-width:56ch;color:var(--ink-soft)}
-.lede .label{display:block;margin-top:22px;color:var(--ink-soft)}
+.lede{padding-block:clamp(40px,7vw,110px) clamp(40px,5vw,80px)}
+.lede h1{font-size:clamp(3.4rem,11vw,12rem);letter-spacing:-.05em;margin:0 0 .35em -.04em}
+.lede p{max-width:38em}
+.lede p + p{margin-top:.9em}
+.act{display:flex;flex-wrap:wrap;gap:.7em;margin-top:1.8em}
+.btn{display:inline-flex;align-items:center;font-weight:500;text-decoration:none;padding:.7em 1.1em;
+  border-radius:3px;border:2px solid currentColor}
+.btn:hover{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.cmd{user-select:all;display:inline-flex;align-items:center;background:var(--cream);color:var(--ink);
+  padding:.85em 1.1em;border-radius:3px;font-family:var(--mono);font-size:.86em}
 
 /* ---------- the index ---------- *
-   Every move and exit on one screen, with what it costs to run. Plain text
-   in columns: no motion and no fills, so the page stays calm. */
-.index{columns:4 200px;column-gap:clamp(20px,3vw,40px);padding:clamp(20px,3vh,32px) 0;
-  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.index > div{break-inside:avoid;margin-bottom:18px}
-.index h2{margin:0 0 6px;font-size:var(--t-00);letter-spacing:.14em;text-transform:uppercase;
-  font-weight:500;color:var(--ink-soft)}
-.index ul{list-style:none;margin:0;padding:0}
-.index li{display:flex;justify-content:space-between;gap:12px;font-size:var(--t-02);line-height:1.7}
+   Every move and exit on one screen, with what it costs to run. */
+.index{background:var(--ink);padding-block:clamp(32px,4vw,64px)}
+.index .wrap{columns:4 15rem;column-gap:clamp(24px,4vw,64px)}
+.index .wrap > div{break-inside:avoid;margin-bottom:1.6em}
+.index h2{margin:0 0 .3em;font-size:1.25em;line-height:1.2;letter-spacing:-.02em}
+.index ul{list-style:none}
+.index li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1em;font-size:var(--t-02);line-height:1.8}
 .index a{text-decoration:none}
-.index a:hover code{text-decoration:underline}
-.index code{font-family:var(--mono)}
-.index span{color:var(--ink-soft);font-size:var(--t-00);white-space:nowrap}
+.index a:hover{text-decoration:underline}
+.index span{color:var(--pink);font-size:var(--t-00)}
 
 /* ---------- sections ---------- */
-section{padding:clamp(34px,6vh,72px) 0 0}
-.sec{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
-  padding-bottom:18px;border-bottom:1px solid var(--rule);margin-bottom:clamp(20px,3vw,34px)}
-.sec h2{margin:0;font-size:var(--t-03);font-weight:700;letter-spacing:-.01em}
-.sec p{margin:0;color:var(--ink-soft);font-size:var(--t-02);flex:1 1 22ch;min-width:0}
-.sec .label{color:var(--ink-soft)}
-.sec code{font-family:var(--mono);font-size:.9em}
+.group{background:var(--field);padding-block:clamp(48px,7vw,120px)}
+.plum{--field:var(--plum)}.blue{--field:var(--blue)}.teal{--field:var(--teal)}
+.tomato{--field:var(--tomato)}.ink{--field:var(--ink)}
+.sec{margin-bottom:clamp(24px,3.5vw,56px)}
+.sec h2{font-size:var(--t-07);margin-bottom:.3em}
+.sec p{max-width:38em}
 
 /* Explicit column counts, never auto-fit: the cards hold uneven text and
-   auto-fit re-flows them into a different count at every breakpoint. */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.6vw,22px)}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:620px){.grid{grid-template-columns:1fr}}
+   auto-fit re-flows them into a different count at every breakpoint.
+   --cols comes from build-moves.py, picked so no card ends up alone on the
+   last row of a wide screen. */
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(14px,1.6vw,26px)}
+@media(max-width:75rem){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:62rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:40rem){.grid{grid-template-columns:minmax(0,1fr)}}
 
-.card{display:flex;flex-direction:column;min-width:0;
-  border:1px solid var(--rule);border-radius:12px;background:#fff;
-  padding:clamp(14px,1.4vw,20px);scroll-margin-top:80px;
-  box-shadow:0 1px 2px rgba(11,11,12,.04),0 12px 28px -22px rgba(11,11,12,.5)}
-.card h3{margin:14px 0 4px;font-family:var(--mono);font-size:var(--t-02);
-  font-weight:500;letter-spacing:.01em}
-.card h3 .cost{margin-left:.6em;font-size:var(--t-00);font-weight:400;color:var(--ink-soft)}
-/* Reserved text zone: two lines everywhere, so every card is the same height
-   and the snippet row lines up across a row. */
+.card{display:flex;flex-direction:column;min-width:0;background:var(--cream);color:var(--ink);
+  border-radius:3px;padding:clamp(14px,1.4vw,22px);
+  /* an index link lands the card where its move is half played */
+  scroll-margin-top:clamp(80px,32vh,320px)}
+.card h3{display:flex;flex-wrap:wrap;align-items:center;gap:.3em .7em;margin:.75em 0 .15em;
+  font-size:1.25em;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+.cost{font-size:var(--t-00);font-weight:500;letter-spacing:0;border:1px solid currentColor;
+  border-radius:3px;padding:.1em .5em;color:var(--soft)}
 /* Child combinator, not descendant: `.card p` is (0,1,1) and silently beat
    `.masked` / `.letters` / `.tally` (0,1,0) inside .demo, repainting three
    demo subjects in the description colour. */
-.card > p{margin:0;color:var(--ink-soft);font-size:var(--t-02);min-height:2.9em}
-.card code{margin-top:auto;font-family:var(--mono);font-size:var(--t-00);
-  background:var(--surface);border-radius:6px;padding:7px 9px;color:var(--ink);
-  overflow-wrap:anywhere;user-select:all}
+.card > p{color:var(--soft);font-size:var(--t-02);min-height:2.9em;margin-bottom:.8em}
+.card > code{margin-top:auto;background:var(--well);border-radius:3px;padding:.6em .8em;
+  font-size:var(--t-00);overflow-wrap:anywhere;user-select:all}
 
 /* ---------- the stage each move plays on ---------- */
-.demo{height:132px;border-radius:8px;background:var(--surface);position:relative;
+.demo{height:clamp(150px,13vw,210px);border-radius:3px;background:var(--well);position:relative;
   display:grid;place-items:center;overflow:clip}
 /* A move that ends off-frame leaves an empty box that reads as a broken
    card. A dashed frame says "the subject left" instead. */
 .demo.leaves::before{content:"";position:absolute;width:56%;height:46%;
-  border:1px dashed #C9C9C4;border-radius:5px}
+  border:1px dashed #B79A78;border-radius:3px}
 /* Retimed for a dense grid, and the ranges are SYMMETRIC ABOUT cover 50%
    on purpose: an element's centre crosses the viewport's centre at exactly
    cover 50%, so a range centred there is half-played when the card reaches
@@ -115,105 +115,75 @@ section{padding:clamp(34px,6vh,72px) 0 0}
    plate slides under the header. Still exit offsets only, which is the rule
    the README gives authors. */
 .demo.exits [data-dolly-exit]{--dolly-range:exit -35vh exit calc(100% - 60px)}
-.plate{width:56%;height:46%;border-radius:5px;background:var(--accent)}
+.plate{width:56%;height:46%;border-radius:3px;background:var(--field)}
 .plate.tall{width:70%;height:150%}
-.clip{width:72%;height:70%;border-radius:6px;overflow:clip;display:grid;place-items:center}
+.clip{width:72%;height:70%;border-radius:3px;overflow:clip;display:grid;place-items:center}
 .space{width:100%;height:100%;display:grid;place-items:center}
-.bar{width:74%;height:9px;border-radius:99px;background:#DCDCD8;overflow:clip}
-.bar i{display:block;height:100%;background:var(--accent);
+.bar{width:74%;height:9px;border-radius:99px;background:#DCC096;overflow:clip}
+.bar i{display:block;height:100%;background:var(--field);
   transform-origin:left center;border-radius:99px}
 /* travel moves an element its OWN HEIGHT down the page by default, so the
    marker is half the rail and the default lands it exactly at the bottom —
    the card demonstrates the default with no knobs set. */
-.rail{width:10px;height:96px;background:#DCDCD8;border-radius:99px;overflow:clip}
-.rail i{display:block;width:100%;height:50%;border-radius:99px;background:var(--accent)}
+.rail{width:10px;height:96px;background:#DCC096;border-radius:99px;overflow:clip}
+.rail i{display:block;width:100%;height:50%;border-radius:99px;background:var(--field)}
 .row{display:flex;gap:7px}
-.row span{flex:0 0 58px;height:44px;border-radius:4px;background:var(--accent);opacity:.85}
+.row span{flex:0 0 58px;height:44px;border-radius:3px;background:var(--field)}
 .masked{margin:0;font-size:46px;font-weight:700;letter-spacing:-.03em;
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  background-image:linear-gradient(115deg,#2B4BE8,#8FA6FF 42%,#2B4BE8 78%);
+  background-image:linear-gradient(115deg,#CC321E,#4B1231 42%,#CC321E 78%);
   background-repeat:no-repeat;background-position:center}
 .letters{margin:0;font-size:26px;font-weight:700;white-space:nowrap}
 .sheet{width:104px;aspect-ratio:1;border-radius:50%;
-  background-image:url("assets/leader.png");background-color:#0B0B0C}
-.scribble{width:72%;color:var(--accent)}
+  background-image:url("assets/leader.png");background-color:var(--ink)}
+.scribble{width:72%;color:var(--field)}
 .tally{margin:0;font-family:var(--mono);font-size:34px;font-weight:500;
   font-variant-numeric:tabular-nums}
 
-/* The last row of cards has to be able to travel far enough up the screen to
-   finish its move, and at the end of the document there is nothing left to
-   scroll: measured, the final row topped out at cover 42% against a range
-   that ends at 70%, so those three cards only ever played 30% of themselves.
-   For the last row to finish, the space below it must be about 0.7vh + 92px,
-   of which the card's own text and the footer supply a fixed ~380px. So the
-   block has to GROW WITH THE VIEWPORT, not sit at a flat fraction: a plain
-   46vh held up to 1300px tall and then failed on a 2000px display, because
-   the requirement scales with vh while a fixed fraction of it does not. The
-   floor keeps short viewports sane. It also has to be worth scrolling to, or
-   it is just a hole above the footer. */
-.outro{min-height:max(46vh,calc(74vh - 260px));
-  display:grid;place-content:center;justify-items:center;
-  gap:clamp(18px,2.6vh,28px);text-align:center;padding:clamp(40px,7vh,90px) 0 0}
-.outro p{margin:0;font-size:var(--t-06);line-height:1.05;letter-spacing:-.03em;
-  font-weight:700;max-width:14ch}
-.outro code{font-family:var(--mono);font-size:var(--t-02);background:var(--surface);
-  border:1px solid var(--rule);border-radius:8px;padding:11px 15px;user-select:all}
-.outro code .dim{color:var(--ink-soft);user-select:none;margin-right:8px}
-
-footer{margin-top:clamp(60px,10vh,120px);padding:clamp(30px,5vh,60px) 0;
-  border-top:1px solid var(--rule);display:flex;gap:18px;flex-wrap:wrap;
-  color:var(--ink-soft)}
-
-/* Anything without scroll timelines gets the page whole
-   and still — the same promise the library makes. Say so rather than let it
-   look broken. */
-.nosupport{display:none;margin-top:22px;padding:12px 14px;border-radius:8px;
-  background:var(--surface);color:var(--ink-soft);font-size:var(--t-02);max-width:56ch}
-@supports not (animation-timeline: view()){.nosupport{display:block}}
+/* The last row of cards needs room to travel up the screen or it never
+   finishes, and at the end of the document there is nothing left to scroll.
+   So the closing block grows with the viewport. */
+.outro{min-height:92svh;display:flex;flex-direction:column;justify-content:space-between;gap:3rem;
+  padding-block:clamp(56px,9vw,150px) clamp(20px,3vw,40px)}
+.outro h2{font-size:clamp(3.4rem,11vw,12rem);letter-spacing:-.05em;margin-left:-.04em}
+.outro footer{display:flex;flex-wrap:wrap;gap:.4em 1.5em;font-size:.86em}
 </style>
 </head>
 <body>
 
 <div class="top"><div class="wrap">
-  <a class="home" href="./">Dolly</a>
-  <nav><a href="#entrances">Entrances</a> <a href="#continuous">Continuous</a> <a href="#beats">Beats</a> <a href="#cinematic">Cinematic</a> <a href="#depth">Depth</a> <a href="#data">Drawing and data</a> <a href="#exits">Exits</a></nav>
+  <a class="home" href="./">dolly</a>
+  <nav aria-label="Groups"><a href="#entrances">Entrances</a> <a href="#continuous">Continuous</a> <a href="#beats">Beats</a> <a href="#cinematic">Cinematic</a> <a href="#depth">Depth</a> <a href="#data">Drawing and data</a> <a href="#play">Play once</a> <a href="#exits">Exits</a> <a class="keep" href="https://github.com/eakbulut/dolly">GitHub</a></nav>
 </div></div>
 
-<main class="wrap">
+<main>
 
-  <div class="lede">
+  <div class="lede wrap">
     <h1>All 34 moves, and 13 exits.</h1>
-    <p>Each move plays as it crosses your screen. Scroll back up to see one
-      again. The page has no JavaScript, so what you see here is what the
-      stylesheet does on its own.</p>
-    <p>Moves tagged <em>repaints</em> animate something other than transform or
-      opacity, so the browser redraws them on the main thread every frame.
-      They can stutter on phones, so use them on a few elements, not a whole grid.</p>
-    <p>Exits, at the bottom, play as a card leaves the top of the screen. Keep
-      scrolling past one to see it go.</p>
-    <span class="label">34 moves · 0 kB of JavaScript · one attribute</span>
-    <p class="nosupport">This browser doesn&rsquo;t support scroll-driven animation, so the
-      moves below are shown at their finished state. Pages using Dolly look the
-      same way here, fully visible and still.</p>
+    <p class="moving">Each one plays as it crosses your screen. Scroll back up to run it again.</p>
+    <p class="still calm">You have reduced motion turned on, so Dolly is holding everything still.
+      Every move below is shown finished, which is what your visitors get with the same setting.</p>
+    <p class="still old">This browser can&rsquo;t run scroll animations yet, so every move below is
+      shown finished. Pages using Dolly look the same way here.</p>
+    <p>Most of these only touch transform and opacity, which is cheap. The ones marked
+      <span class="cost" style="color:inherit">heavier</span> give the browser more to draw on every frame. One or two on
+      screen is fine. A whole grid of them can stutter on a phone.</p>
+    <div class="act"><span class="cmd">npm i @dollyjs/core</span><a class="btn" href="https://github.com/eakbulut/dolly">Read the docs</a></div>
   </div>
 
-    <nav class="index" aria-label="Every move">
-      <div><h2>Entrances</h2><ul><li><a href="#fade"><code>fade</code></a></li><li><a href="#tilt-up"><code>tilt-up</code></a></li><li><a href="#tilt-down"><code>tilt-down</code></a></li><li><a href="#pan-left"><code>pan-left</code></a></li><li><a href="#pan-right"><code>pan-right</code></a></li><li><a href="#dolly-in"><code>dolly-in</code></a></li><li><a href="#dolly-out"><code>dolly-out</code></a></li><li><a href="#crane"><code>crane</code></a></li><li><a href="#rack"><code>rack</code></a> <span>repaints · filter</span></li><li><a href="#whip"><code>whip</code></a> <span>repaints · filter</span></li><li><a href="#reveal"><code>reveal</code></a> <span>repaints · clip-path</span></li><li><a href="#wipe-up"><code>wipe-up</code></a> <span>repaints · clip-path</span></li><li><a href="#roll"><code>roll</code></a></li></ul></div>
+  <nav class="index" aria-label="Every move"><div class="wrap">
+      <div><h2>Entrances</h2><ul><li><a href="#fade"><code>fade</code></a></li><li><a href="#tilt-up"><code>tilt-up</code></a></li><li><a href="#tilt-down"><code>tilt-down</code></a></li><li><a href="#pan-left"><code>pan-left</code></a></li><li><a href="#pan-right"><code>pan-right</code></a></li><li><a href="#dolly-in"><code>dolly-in</code></a></li><li><a href="#dolly-out"><code>dolly-out</code></a></li><li><a href="#crane"><code>crane</code></a></li><li><a href="#rack"><code>rack</code></a> <span>heavier</span></li><li><a href="#whip"><code>whip</code></a> <span>heavier</span></li><li><a href="#reveal"><code>reveal</code></a> <span>heavier</span></li><li><a href="#wipe-up"><code>wipe-up</code></a> <span>heavier</span></li><li><a href="#roll"><code>roll</code></a></li></ul></div>
       <div><h2>Continuous</h2><ul><li><a href="#progress"><code>progress</code></a></li><li><a href="#travel"><code>travel</code></a></li><li><a href="#parallax"><code>parallax</code></a></li><li><a href="#zoom"><code>zoom</code></a></li></ul></div>
-      <div><h2>Beats</h2><ul><li><a href="#beat"><code>beat</code></a></li><li><a href="#beat-in"><code>beat-in</code></a> <span>repaints · filter</span></li><li><a href="#hold"><code>hold</code></a></li></ul></div>
-      <div><h2>Cinematic</h2><ul><li><a href="#iris"><code>iris</code></a> <span>repaints · clip-path</span></li><li><a href="#track"><code>track</code></a></li><li><a href="#mask"><code>mask</code></a> <span>repaints · background-size</span></li><li><a href="#letter"><code>letter</code></a> <span>repaints · letter-spacing</span></li></ul></div>
+      <div><h2>Beats</h2><ul><li><a href="#beat"><code>beat</code></a></li><li><a href="#beat-in"><code>beat-in</code></a> <span>heavier</span></li><li><a href="#hold"><code>hold</code></a></li></ul></div>
+      <div><h2>Cinematic</h2><ul><li><a href="#iris"><code>iris</code></a> <span>heavier</span></li><li><a href="#track"><code>track</code></a></li><li><a href="#mask"><code>mask</code></a> <span>heavier</span></li><li><a href="#letter"><code>letter</code></a> <span>heavier</span></li></ul></div>
       <div><h2>Depth</h2><ul><li><a href="#push"><code>push</code></a></li><li><a href="#pull"><code>pull</code></a></li><li><a href="#swing"><code>swing</code></a></li><li><a href="#tumble"><code>tumble</code></a></li><li><a href="#fly"><code>fly</code></a></li><li><a href="#drop"><code>drop</code></a></li><li><a href="#pass"><code>pass</code></a></li></ul></div>
-      <div><h2>Drawing and data</h2><ul><li><a href="#sequence"><code>sequence</code></a> <span>repaints · background-position</span></li><li><a href="#draw"><code>draw</code></a> <span>repaints · stroke-dashoffset</span></li><li><a href="#count"><code>count</code></a> <span>repaints · counter</span></li></ul></div>
-      <div><h2>Exits</h2><ul><li><a href="#exit-fade"><code>fade</code></a></li><li><a href="#exit-tilt-up"><code>tilt-up</code></a></li><li><a href="#exit-tilt-down"><code>tilt-down</code></a></li><li><a href="#exit-pan-left"><code>pan-left</code></a></li><li><a href="#exit-pan-right"><code>pan-right</code></a></li><li><a href="#exit-dolly-in"><code>dolly-in</code></a></li><li><a href="#exit-dolly-out"><code>dolly-out</code></a></li><li><a href="#exit-crane"><code>crane</code></a></li><li><a href="#exit-roll"><code>roll</code></a></li><li><a href="#exit-reveal"><code>reveal</code></a> <span>repaints · clip-path</span></li><li><a href="#exit-wipe-up"><code>wipe-up</code></a> <span>repaints · clip-path</span></li><li><a href="#exit-rack"><code>rack</code></a> <span>repaints · filter</span></li><li><a href="#exit-whip"><code>whip</code></a> <span>repaints · filter</span></li></ul></div>
-    </nav>
+      <div><h2>Drawing and data</h2><ul><li><a href="#sequence"><code>sequence</code></a> <span>heavier</span></li><li><a href="#draw"><code>draw</code></a> <span>heavier</span></li><li><a href="#count"><code>count</code></a> <span>heavier</span></li></ul></div>
+      <div><h2>Exits</h2><ul><li><a href="#exit-fade"><code>fade</code></a></li><li><a href="#exit-tilt-up"><code>tilt-up</code></a></li><li><a href="#exit-tilt-down"><code>tilt-down</code></a></li><li><a href="#exit-pan-left"><code>pan-left</code></a></li><li><a href="#exit-pan-right"><code>pan-right</code></a></li><li><a href="#exit-dolly-in"><code>dolly-in</code></a></li><li><a href="#exit-dolly-out"><code>dolly-out</code></a></li><li><a href="#exit-crane"><code>crane</code></a></li><li><a href="#exit-roll"><code>roll</code></a></li><li><a href="#exit-reveal"><code>reveal</code></a> <span>heavier</span></li><li><a href="#exit-wipe-up"><code>wipe-up</code></a> <span>heavier</span></li><li><a href="#exit-rack"><code>rack</code></a> <span>heavier</span></li><li><a href="#exit-whip"><code>whip</code></a> <span>heavier</span></li></ul></div>
+  </div></nav>
 
-    <section id="entrances">
-      <header class="sec">
-        <h2>Entrances</h2>
-        <p>Resolve once, as the element enters the viewport.</p>
-        <span class="label">13</span>
-      </header>
-      <div class="grid">
+  <section id="entrances" class="group plum"><div class="wrap">
+      <header class="sec"><h2>Entrances</h2><p>Resolve once, as the element enters the viewport.</p></header>
+      <div class="grid" style="--cols:5">
       <article class="card" id="fade">
         <div class="demo arrive"><div class="plate" data-dolly="fade"></div></div>
         <h3>fade</h3>
@@ -264,25 +234,25 @@ footer{margin-top:clamp(60px,10vh,120px);padding:clamp(30px,5vh,60px) 0;
       </article>
       <article class="card" id="rack">
         <div class="demo arrive"><div class="plate" data-dolly="rack"></div></div>
-        <h3>rack <span class="cost">repaints · filter</span></h3>
+        <h3>rack <span class="cost">heavier: filter</span></h3>
         <p>Rack focus: a 14px blur clearing.</p>
         <code>data-dolly="rack"</code>
       </article>
       <article class="card" id="whip">
         <div class="demo arrive"><div class="plate" data-dolly="whip"></div></div>
-        <h3>whip <span class="cost">repaints · filter</span></h3>
+        <h3>whip <span class="cost">heavier: filter</span></h3>
         <p>Whip pan: lateral travel plus blur.</p>
         <code>data-dolly="whip"</code>
       </article>
       <article class="card" id="reveal">
         <div class="demo arrive"><div class="plate" data-dolly="reveal"></div></div>
-        <h3>reveal <span class="cost">repaints · clip-path</span></h3>
+        <h3>reveal <span class="cost">heavier: clip-path</span></h3>
         <p>Clip wipe, left edge to right.</p>
         <code>data-dolly="reveal"</code>
       </article>
       <article class="card" id="wipe-up">
         <div class="demo arrive"><div class="plate" data-dolly="wipe-up"></div></div>
-        <h3>wipe-up <span class="cost">repaints · clip-path</span></h3>
+        <h3>wipe-up <span class="cost">heavier: clip-path</span></h3>
         <p>Clip wipe, bottom edge upward.</p>
         <code>data-dolly="wipe-up"</code>
       </article>
@@ -293,14 +263,10 @@ footer{margin-top:clamp(60px,10vh,120px);padding:clamp(30px,5vh,60px) 0;
         <code>data-dolly="roll"</code>
       </article>
       </div>
-    </section>
-    <section id="continuous">
-      <header class="sec">
-        <h2>Continuous</h2>
-        <p>Run the whole time the element is on screen, or the whole page.</p>
-        <span class="label">4</span>
-      </header>
-      <div class="grid">
+  </div></section>
+  <section id="continuous" class="group blue"><div class="wrap">
+      <header class="sec"><h2>Continuous</h2><p>Run the whole time the element is on screen, or the whole page.</p></header>
+      <div class="grid" style="--cols:4">
       <article class="card" id="progress">
         <div class="demo"><div class="bar"><i data-dolly="progress"></i></div></div>
         <h3>progress</h3>
@@ -326,14 +292,10 @@ footer{margin-top:clamp(60px,10vh,120px);padding:clamp(30px,5vh,60px) 0;
         <code>data-dolly="zoom"</code>
       </article>
       </div>
-    </section>
-    <section id="beats">
-      <header class="sec">
-        <h2>Beats</h2>
-        <p>Enter, hold long enough to read, leave. Built for pinned scenes.</p>
-        <span class="label">3</span>
-      </header>
-      <div class="grid">
+  </div></section>
+  <section id="beats" class="group teal"><div class="wrap">
+      <header class="sec"><h2>Beats</h2><p>Enter, hold long enough to read, leave. Built for pinned scenes.</p></header>
+      <div class="grid" style="--cols:3">
       <article class="card" id="beat">
         <div class="demo leaves arrive"><div class="plate" data-dolly="beat"></div></div>
         <h3>beat</h3>
@@ -342,7 +304,7 @@ footer{margin-top:clamp(60px,10vh,120px);padding:clamp(30px,5vh,60px) 0;
       </article>
       <article class="card" id="beat-in">
         <div class="demo leaves arrive"><div class="plate" data-dolly="beat-in"></div></div>
-        <h3>beat-in <span class="cost">repaints · filter</span></h3>
+        <h3>beat-in <span class="cost">heavier: filter</span></h3>
         <p>Arrives out of blur and scale, holds, leaves.</p>
         <code>data-dolly="beat-in"</code>
       </article>
@@ -353,17 +315,13 @@ footer{margin-top:clamp(60px,10vh,120px);padding:clamp(30px,5vh,60px) 0;
         <code>data-dolly="hold"</code>
       </article>
       </div>
-    </section>
-    <section id="cinematic">
-      <header class="sec">
-        <h2>Cinematic</h2>
-        <p>The effects people usually install a JavaScript library for.</p>
-        <span class="label">4</span>
-      </header>
-      <div class="grid">
+  </div></section>
+  <section id="cinematic" class="group tomato"><div class="wrap">
+      <header class="sec"><h2>Cinematic</h2><p>The effects people usually install a JavaScript library for.</p></header>
+      <div class="grid" style="--cols:4">
       <article class="card" id="iris">
         <div class="demo arrive"><div class="plate" data-dolly="iris"></div></div>
-        <h3>iris <span class="cost">repaints · clip-path</span></h3>
+        <h3>iris <span class="cost">heavier: clip-path</span></h3>
         <p>The aperture opening: a circle clip growing.</p>
         <code>data-dolly="iris"</code>
       </article>
@@ -375,25 +333,21 @@ footer{margin-top:clamp(60px,10vh,120px);padding:clamp(30px,5vh,60px) 0;
       </article>
       <article class="card" id="mask">
         <div class="demo arrive"><p class="masked" data-dolly="mask">MASK</p></div>
-        <h3>mask <span class="cost">repaints · background-size</span></h3>
+        <h3>mask <span class="cost">heavier: background-size</span></h3>
         <p>Pushes a picture inside letterforms.</p>
         <code>data-dolly="mask"</code>
       </article>
       <article class="card" id="letter">
         <div class="demo arrive"><p class="letters" data-dolly="letter">letter</p></div>
-        <h3>letter <span class="cost">repaints · letter-spacing</span></h3>
+        <h3>letter <span class="cost">heavier: letter-spacing</span></h3>
         <p>Letter-spacing tightens from loose to tight.</p>
         <code>data-dolly="letter"</code>
       </article>
       </div>
-    </section>
-    <section id="depth">
-      <header class="sec">
-        <h2>Depth</h2>
-        <p>Moves elements toward and away from the camera in 3D. Needs <code>data-dolly-space</code> on an ancestor.</p>
-        <span class="label">7</span>
-      </header>
-      <div class="grid">
+  </div></section>
+  <section id="depth" class="group ink"><div class="wrap">
+      <header class="sec"><h2>Depth</h2><p>Moves elements toward and away from the camera in 3D. Needs <code>data-dolly-space</code> on an ancestor.</p></header>
+      <div class="grid" style="--cols:4">
       <article class="card" id="push">
         <div class="demo arrive"><div class="space" data-dolly-space><div class="plate" data-dolly="push"></div></div></div>
         <h3>push</h3>
@@ -437,41 +391,56 @@ footer{margin-top:clamp(60px,10vh,120px);padding:clamp(30px,5vh,60px) 0;
         <code>data-dolly="pass"</code>
       </article>
       </div>
-    </section>
-    <section id="data">
-      <header class="sec">
-        <h2>Drawing and data</h2>
-        <p>A sprite sheet, a pen line, and a number.</p>
-        <span class="label">3</span>
-      </header>
-      <div class="grid">
+  </div></section>
+  <section id="data" class="group plum"><div class="wrap">
+      <header class="sec"><h2>Drawing and data</h2><p>A sprite sheet, a pen line, and a number.</p></header>
+      <div class="grid" style="--cols:3">
       <article class="card" id="sequence">
         <div class="demo scrub"><div class="sheet" data-dolly="sequence" role="img" aria-label="A countdown leader" style="--dolly-cols:12;--dolly-rows:3"></div></div>
-        <h3>sequence <span class="cost">repaints · background-position</span></h3>
+        <h3>sequence <span class="cost">heavier: background-position</span></h3>
         <p>Steps through a sprite sheet, one cell per slice of scroll.</p>
         <code>data-dolly="sequence"</code>
       </article>
       <article class="card" id="draw">
         <div class="demo arrive"><svg class="scribble" viewBox="0 0 200 80" fill="none" aria-hidden="true"><path data-dolly="draw" pathLength="1" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M14 58C30 20 46 18 62 46s28 32 44 8 26-26 40-12"/></svg></div>
-        <h3>draw <span class="cost">repaints · stroke-dashoffset</span></h3>
+        <h3>draw <span class="cost">heavier: stroke-dashoffset</span></h3>
         <p>A stroke draws itself along its own path.</p>
         <code>data-dolly="draw"</code>
       </article>
       <article class="card" id="count">
         <div class="demo arrive"><p class="tally"><span data-dolly="count" role="img" aria-label="240" style="--dolly-count-to:240"></span></p></div>
-        <h3>count <span class="cost">repaints · counter</span></h3>
+        <h3>count <span class="cost">heavier: counter</span></h3>
         <p>A number counts up as it scrolls into place.</p>
         <code>data-dolly="count"</code>
       </article>
       </div>
-    </section>
-    <section id="exits">
-      <header class="sec">
-        <h2>Exits</h2>
-        <p>The other half of an entrance: keep going as the element leaves. Set with <code>data-dolly-exit</code>.</p>
-        <span class="label">13</span>
-      </header>
-      <div class="grid">
+  </div></section>
+  <section id="play" class="group blue"><div class="wrap">
+      <header class="sec"><h2>Play once</h2><p>Add <code>data-dolly-play</code> and a move stops following the scroll. It starts when it arrives and finishes by itself. Chrome and Edge 146 and up; other browsers keep following the scroll.</p></header>
+      <div class="grid" style="--cols:3">
+      <article class="card" id="play-crane">
+        <div class="demo"><div class="plate" data-dolly-play data-dolly="crane"></div></div>
+        <h3>crane, once</h3>
+        <p>Starts as the card arrives, whether or not you keep scrolling.</p>
+        <code>data-dolly="crane" data-dolly-play</code>
+      </article>
+      <article class="card" id="play-draw">
+        <div class="demo"><svg class="scribble" viewBox="0 0 200 80" fill="none" aria-hidden="true"><path data-dolly-play data-dolly="draw" pathLength="1" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M14 58C30 20 46 18 62 46s28 32 44 8 26-26 40-12"/></svg></div>
+        <h3>draw, once <span class="cost">heavier: stroke-dashoffset</span></h3>
+        <p>The pen keeps going after you stop.</p>
+        <code>data-dolly="draw" data-dolly-play</code>
+      </article>
+      <article class="card" id="play-count">
+        <div class="demo"><p class="tally"><span data-dolly-play data-dolly="count" role="img" aria-label="240" style="--dolly-count-to:240"></span></p></div>
+        <h3>count, once <span class="cost">heavier: counter</span></h3>
+        <p>Counts to the end by itself.</p>
+        <code>data-dolly="count" data-dolly-play</code>
+      </article>
+      </div>
+  </div></section>
+  <section id="exits" class="group teal"><div class="wrap">
+      <header class="sec"><h2>Exits</h2><p>These play as a card leaves the top of the screen, so keep scrolling past one to see it go. Set with <code>data-dolly-exit</code>.</p></header>
+      <div class="grid" style="--cols:5">
       <article class="card" id="exit-fade">
         <div class="demo leaves exits"><div class="plate" data-dolly-exit="fade"></div></div>
         <h3>fade</h3>
@@ -528,40 +497,39 @@ footer{margin-top:clamp(60px,10vh,120px);padding:clamp(30px,5vh,60px) 0;
       </article>
       <article class="card" id="exit-reveal">
         <div class="demo leaves exits"><div class="plate" data-dolly-exit="reveal"></div></div>
-        <h3>reveal <span class="cost">repaints · clip-path</span></h3>
+        <h3>reveal <span class="cost">heavier: clip-path</span></h3>
         <p>Clip wipe off to the right.</p>
         <code>data-dolly-exit="reveal"</code>
       </article>
       <article class="card" id="exit-wipe-up">
         <div class="demo leaves exits"><div class="plate" data-dolly-exit="wipe-up"></div></div>
-        <h3>wipe-up <span class="cost">repaints · clip-path</span></h3>
+        <h3>wipe-up <span class="cost">heavier: clip-path</span></h3>
         <p>Clip wipe off the top.</p>
         <code>data-dolly-exit="wipe-up"</code>
       </article>
       <article class="card" id="exit-rack">
         <div class="demo leaves exits"><div class="plate" data-dolly-exit="rack"></div></div>
-        <h3>rack <span class="cost">repaints · filter</span></h3>
+        <h3>rack <span class="cost">heavier: filter</span></h3>
         <p>Focus pulls away into a 14px blur.</p>
         <code>data-dolly-exit="rack"</code>
       </article>
       <article class="card" id="exit-whip">
         <div class="demo leaves exits"><div class="plate" data-dolly-exit="whip"></div></div>
-        <h3>whip <span class="cost">repaints · filter</span></h3>
+        <h3>whip <span class="cost">heavier: filter</span></h3>
         <p>Whips out to the left, with blur.</p>
         <code>data-dolly-exit="whip"</code>
       </article>
       </div>
-    </section>
+  </div></section>
 
-  <section class="outro">
-    <p>Install it.</p>
-    <code><span class="dim" aria-hidden="true">$</span>npm i @dollyjs/core</code>
+  <section class="outro wrap">
+    <h2>Pick one.</h2>
+    <div>
+      <p>Install it, name the move on an element, and that&rsquo;s the whole setup.</p>
+      <div class="act"><span class="cmd">npm i @dollyjs/core</span><a class="btn" href="https://github.com/eakbulut/dolly">Read the docs</a></div>
+    </div>
+    <footer><a href="./">Home</a><a href="agents.md">agents.md</a><a href="https://github.com/eakbulut/dolly">GitHub</a><a href="https://www.npmjs.com/package/@dollyjs/core">npm</a></footer>
   </section>
-
-  <footer>
-    <span class="label">Dolly · MIT · no dependencies</span>
-    <span class="label"><a href="./">Demo</a> · <a href="agents.md">agents.md</a> · <a href="https://github.com/eakbulut/dolly">GitHub</a> · <a href="https://www.npmjs.com/package/@dollyjs/core">npm</a></span>
-  </footer>
 
 </main>
 </body>

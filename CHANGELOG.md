@@ -3,6 +3,38 @@
 All notable changes to `@dollyjs/core`. Dates are release dates; the library
 follows [semantic versioning](https://semver.org).
 
+## 0.5.0 — 2026-12-26
+
+### Added
+
+- `data-dolly-play`: a move starts when the element arrives and finishes by
+  itself, once, instead of following the scroll. Put it on one element or on a
+  container. Chrome and Edge 146+; other browsers keep following the scroll.
+  `--dolly-duration` sets the speed.
+- `data-dolly-when`: `early`, `middle`, `late` or `end` instead of writing an
+  animation range by hand. It inherits, so one attribute covers a section.
+- `--dolly-per-row` restarts a stagger on each row of a grid, in Chrome 138+
+  and Safari 26.2+.
+- `src/dolly.min.css` ships in the package, 3.1 kB gzipped. The CDN link no
+  longer depends on jsDelivr making one. `agents.md` ships too.
+
+### Fixed
+
+- Bundlers dropped the stylesheet when it was imported from JavaScript, because
+  the package said it had no side effects.
+- Tabbing to a link inside an animated element left it part-faded. Whatever
+  holds the keyboard focus is now shown finished.
+- `data-dolly-stagger="center"` landed the middle card last in a row of three.
+  Rows shorter than eight now cascade in the right order.
+- `sequence` slid instead of stepping when `--dolly-rows` was left at 1.
+- `beat`, `beat-in` and `hold` ignored `--dolly-ease`.
+- The docs had `data-dolly-stagger="edges"` backwards. It starts with the
+  outermost pair, as it always has.
+
+### Changed
+
+- The homepage and the moves page are redesigned, and lighter on phones.
+
 ## 0.4.1 — 2026-10-31
 
 ### Fixed

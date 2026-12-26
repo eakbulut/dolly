@@ -158,11 +158,14 @@ def timing(n):
     if n in KEEP_OWN_RANGE: return ''
     return ' scrub' if n in SCRUB else ' arrive'
 
+def cost_tag(r):
+    return f' <span class="cost">heavier: {", ".join(r)}</span>' if r else ''
+
 def card(n):
     subj = SUBJECT.get(n, PLATE).format(n=n)
     cls = ('demo leaves' if n in LEAVES else 'demo') + timing(n)
     r = repaints(n)
-    cost = f' <span class="cost">repaints · {", ".join(r)}</span>' if r else ''
+    cost = cost_tag(r)
     return (f'      <article class="card" id="{n}">\n'
             f'        <div class="{cls}">{subj}</div>\n'
             f'        <h3>{n}{cost}</h3>\n'
@@ -174,7 +177,7 @@ def card(n):
 # .exits, which moves-head.html retimes for this page (see the comment there).
 def exit_card(n):
     r = repaints(n, exit_anims)
-    cost = f' <span class="cost">repaints · {", ".join(r)}</span>' if r else ''
+    cost = cost_tag(r)
     return (f'      <article class="card" id="exit-{n}">\n'
             f'        <div class="demo leaves exits"><div class="plate" data-dolly-exit="{n}"></div></div>\n'
             f'        <h3>{n}{cost}</h3>\n'
@@ -182,28 +185,42 @@ def exit_card(n):
             f'        <code>data-dolly-exit="{n}"</code>\n'
             f'      </article>')
 
-sections = []
-for slug, title, blurb, names in GROUPS:
-    sections.append(
-      f'    <section id="{slug}">\n'
-      f'      <header class="sec">\n'
-      f'        <h2>{title}</h2>\n'
-      f'        <p>{blurb}</p>\n'
-      f'        <span class="label">{len(names)}</span>\n'
-      f'      </header>\n'
-      f'      <div class="grid">\n' + '\n'.join(card(n) for n in names) + '\n      </div>\n'
-      f'    </section>')
+COLS = {13: 5, 7: 4, 4: 4}   # 5+5+3, 4+3, 4; groups of three stay at three
 
-sections.append(
-  f'    <section id="exits">\n'
-  f'      <header class="sec">\n'
-  f'        <h2>Exits</h2>\n'
-  f'        <p>The other half of an entrance: keep going as the element leaves. '
-  f'Set with <code>data-dolly-exit</code>.</p>\n'
-  f'        <span class="label">{len(exit_order)}</span>\n'
-  f'      </header>\n'
-  f'      <div class="grid">\n' + '\n'.join(exit_card(n) for n in exit_order) + '\n      </div>\n'
-  f'    </section>')
+def section(slug, field, title, blurb, cards):
+    return (f'  <section id="{slug}" class="group {field}"><div class="wrap">\n'
+            f'      <header class="sec"><h2>{title}</h2><p>{blurb}</p></header>\n'
+            f'      <div class="grid" style="--cols:{COLS.get(len(cards), 3)}">\n' + '\n'.join(cards) + '\n      </div>\n'
+            f'  </div></section>')
+
+FIELDS = ['plum', 'blue', 'teal', 'tomato', 'ink', 'plum']
+sections = [section(slug, field, title, blurb, [card(n) for n in names])
+            for field, (slug, title, blurb, names) in zip(FIELDS, GROUPS, strict=True)]
+
+# Play once is a switch on the entrances above, so it gets a few examples
+# rather than a card per move.
+PLAY = [('crane', 'Starts as the card arrives, whether or not you keep scrolling.'),
+        ('draw',  'The pen keeps going after you stop.'),
+        ('count', 'Counts to the end by itself.')]
+
+def play_card(n, text):
+    subj = re.sub(r'data-dolly="', 'data-dolly-play data-dolly="', SUBJECT.get(n, PLATE).format(n=n))
+    return (f'      <article class="card" id="play-{n}">\n'
+            f'        <div class="demo">{subj}</div>\n'
+            f'        <h3>{n}, once{cost_tag(repaints(n))}</h3>\n'
+            f'        <p>{text}</p>\n'
+            f'        <code>data-dolly="{n}" data-dolly-play</code>\n'
+            f'      </article>')
+
+sections.append(section('play', 'blue', 'Play once',
+  'Add <code>data-dolly-play</code> and a move stops following the scroll. It starts when it '
+  'arrives and finishes by itself. Chrome and Edge 146 and up; other browsers keep following the scroll.',
+  [play_card(n, text) for n, text in PLAY]))
+
+sections.append(section('exits', 'teal', 'Exits',
+  'These play as a card leaves the top of the screen, so keep scrolling past one to see it go. '
+  'Set with <code>data-dolly-exit</code>.',
+  [exit_card(n) for n in exit_order]))
 
 # The index: every move and exit on one screen, name and cost, each linked
 # to its card. Built from GROUPS and exit_order, so it cannot miss one.
@@ -212,7 +229,7 @@ sections.append(
 def cost(n, amap=anims):
     r = repaints(n, amap)
     if not r: return ''
-    return 'repaints · ' + ('filter' if 'filter' in r else ', '.join(r))
+    return 'heavier'
 
 def index_entry(n, href, amap=anims):
     c = cost(n, amap)
@@ -222,9 +239,9 @@ index = []
 for slug, title, _, names in GROUPS:
     index.append(f'      <div><h2>{title}</h2><ul>' + ''.join(index_entry(n, n) for n in names) + '</ul></div>')
 index.append('      <div><h2>Exits</h2><ul>' + ''.join(index_entry(n, 'exit-' + n, exit_anims) for n in exit_order) + '</ul></div>')
-index_html = '    <nav class="index" aria-label="Every move">\n' + '\n'.join(index) + '\n    </nav>'
+index_html = '  <nav class="index" aria-label="Every move"><div class="wrap">\n' + '\n'.join(index) + '\n  </div></nav>'
 
-nav = ' '.join(f'<a href="#{s}">{t}</a>' for s, t, _, _ in GROUPS) + ' <a href="#exits">Exits</a>'
+nav = ' '.join(f'<a href="#{s}">{t}</a>' for s, t, _, _ in GROUPS) + ' <a href="#play">Play once</a> <a href="#exits">Exits</a>'
 
 HEAD = open(os.path.join(os.path.dirname(__file__), 'moves-head.html'), encoding='utf-8').read()
 html = HEAD.replace('{{COUNT}}', str(len(order))) \

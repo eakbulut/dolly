@@ -486,66 +486,58 @@ test('the page binding is declared after every move that sets a range', () => {
   );
 });
 
-/* Reddit called the old homepage janky on phones and hated the pinning. The
-   redesigned homepage runs on a written motion budget
-   (docs/designs/homepage-redesign-0.4.0.md, "Motion budget"); this holds it
-   there. The allow-list is homepage POLICY, not a list of library moves, so
-   holding it here does not break the derived-from-the-stylesheet rule above.
-   Only real declarations and real start tags count: code samples on the page
-   are HTML-escaped, so they never form a tag. */
-const BUDGET = {
-  anywhere: ['fade', 'tilt-up', 'tilt-down', 'pan-left', 'pan-right', 'dolly-in',
-             'dolly-out', 'crane', 'roll', 'progress', 'travel'],
-  exitsAnywhere: ['fade', 'tilt-up', 'tilt-down', 'pan-left', 'pan-right', 'dolly-in',
-                  'dolly-out', 'crane', 'roll'],
-  belowTitle: ['reveal', 'wipe-up', 'iris', 'draw', 'count', 'mask'],
-  exitsBelowTitle: ['reveal', 'wipe-up'],
-};
+/* What a move costs, read out of its keyframes: anything beyond these makes
+   the browser draw the element again on every frame. */
+const CHEAP = new Set(['opacity', 'transform', 'translate', 'scale', 'rotate']);
+const frames = new Map(keyframes.map((k) => [k.keyframes, k.body]));
+const animated = (names) => [...new Set([names].flat().flatMap((n) =>
+  [...frames.get(n).matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]).filter((prop) => !CHEAP.has(prop))))];
+const heavyMoves = [...moves].filter(([, a]) => animated(a).length).map(([n]) => n);
+const heavyExits = [...exits].filter(([, a]) => animated(a).length).map(([n]) => n);
 
+/* People called the old homepage janky on phones. This is the budget that
+   keeps the new one smooth: nearly everything on it moves by transform and
+   opacity, two scenes pin, and six photos at most share one. */
 test('the homepage stays inside its motion budget', () => {
   const page = read('../index.html');
   const site = read('../assets/site.css');
   const pageCss = [...page.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
   const allCss = (pageCss + '\n' + site).replace(/\/\*[\s\S]*?\*\//g, '');
-  const pageRules = blocks(allCss).filter((b) => b.selector);
   const markup = page.replace(/<!--[\s\S]*?-->/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
-  const titleAt = markup.indexOf('class="screening"');
-  assert.ok(titleAt > 0, 'the homepage has no first-screen section (class="screening")');
-  const titleEnd = markup.indexOf('</section>', titleAt);
+  const tags = [...markup.matchAll(/<[a-z][^>]*>/gi)].map((m) => m[0]);
+  const count = (re) => tags.filter((t) => re.test(t)).length;
   const found = [];
 
-  for (const m of markup.matchAll(/<[a-z][^>]*>/gi)) {
-    const tag = m[0];
-    const inTitle = m.index < titleEnd;
-    for (const attr of ['data-dolly-scene', 'data-dolly-pin', 'data-dolly-depth']) {
-      if (new RegExp(`\\s${attr}(=|\\s|>|$)`).test(tag)) found.push(`${attr} on ${tag.slice(0, 40)}`);
-    }
+  assert.equal(count(/<script/i), 0, 'the page says it has no JavaScript');
+  assert.ok(count(/\sdata-dolly-scene[=\s>]/) <= 2, 'more than two pinned scenes');
+  assert.ok(count(/data-dolly="fly"/) <= 6, 'more than six moving photos in the scene');
+
+  const heavy = [];
+  for (const tag of tags) {
     const move = tag.match(/\sdata-dolly="([^"]+)"/)?.[1];
     const exit = tag.match(/\sdata-dolly-exit="([^"]+)"/)?.[1];
     if (move && exit) found.push(`both data-dolly and data-dolly-exit on ${tag.slice(0, 40)}`);
-    if (move && !BUDGET.anywhere.includes(move) && (inTitle || !BUDGET.belowTitle.includes(move))) {
-      found.push(`data-dolly="${move}"${inTitle ? ' in the title card' : ''}`);
-    }
-    if (exit && !BUDGET.exitsAnywhere.includes(exit) && (inTitle || !BUDGET.exitsBelowTitle.includes(exit))) {
-      found.push(`data-dolly-exit="${exit}"${inTitle ? ' in the title card' : ''}`);
-    }
-    if (/(href|src)="https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|images\.unsplash\.com)/.test(tag)) {
+    if (move && !moves.has(move)) found.push(`data-dolly="${move}" does not ship`);
+    if (heavyMoves.includes(move)) heavy.push(move);
+    if (heavyExits.includes(exit)) heavy.push(`${exit} exit`);
+    if (/\sdata-dolly-depth/.test(tag)) found.push('data-dolly-depth filters a moving layer');
+    if (/(src|href)="https:\/\/[^"]*\.(woff2?|webp|png|jpe?g|css)/.test(tag) && !/apple-touch-icon/.test(tag)) {
       found.push(`a third-party request: ${tag.slice(0, 60)}`);
     }
   }
-  for (const rule of pageRules) {
+  assert.deepEqual(heavy, ['draw'], 'the only heavy move here is the line at the end');
+
+  for (const rule of blocks(allCss).filter((b) => b.selector)) {
     for (const [prop, value] of decls(rule.body)) {
-      if (['filter', 'backdrop-filter', '-webkit-backdrop-filter', 'mix-blend-mode'].includes(prop)) {
+      if (/^(-webkit-)?(backdrop-)?filter$|^mix-blend-mode$|^will-change$/.test(prop)) {
         found.push(`${prop} on ${rule.selector}`);
       }
-      if (prop === 'animation-timeline' && rule.selector.split(',').some((x) => x.trim() === ':root')) {
-        found.push('a scroll-driven animation on :root');
-      }
+      if (prop.startsWith('animation')) found.push(`the page animates ${rule.selector} itself`);
       if (/overflow(-[xy])?/.test(prop) && /\bhidden\b/.test(value)) {
         found.push(`overflow: hidden on ${rule.selector} (use clip)`);
       }
-      if (/\[data-dolly/.test(rule.selector) &&
-          ((prop === 'opacity' && value === '0') || (prop === 'visibility' && value === 'hidden') || prop === 'clip-path')) {
+      if (/\[data-dolly/.test(rule.selector) && ((prop === 'opacity' && value === '0') ||
+          (prop === 'visibility' && value === 'hidden') || prop === 'clip-path')) {
         found.push(`page CSS hides ${rule.selector}`);
       }
     }
@@ -554,7 +546,7 @@ test('the homepage stays inside its motion budget', () => {
 
   assert.match(page, /<link rel="stylesheet" href="assets\/site\.css">/, 'the homepage does not load assets/site.css');
 
-  /* The title card may leave on scroll; the install line must also exist
+  /* The first screen leaves on scroll; the install line must also exist
      somewhere that never does. */
   const installs = [...markup.matchAll(/npm i @dollyjs\/core/g)].map((m) => m.index);
   const exitSpans = [];
@@ -566,4 +558,139 @@ test('the homepage stays inside its motion budget', () => {
   }
   assert.ok(installs.some((at) => !exitSpans.some(([a, b]) => at > a && at < b)),
     'every install line sits inside an exit; one has to stay put');
+});
+
+/* ---------- play once, timing, stagger ---------- */
+
+const playRule = all.find((b) => b.within.some((w) => w.includes('animation-trigger')) &&
+  decls(b.body ?? '').some(([p]) => p === 'animation-trigger'));
+const playList = [...playRule.selector.matchAll(/\[data-dolly="([^"]+)"\]/g)].map((m) => m[1]);
+
+/* A move that finishes hidden or displaced would play once and be gone. */
+test('data-dolly-play only covers moves that end as authored', () => {
+  const endsAway = (name) => [moves.get(name)].flat().some((k) => {
+    const last = [...frames.get(k).matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => /\bto\b|100%/.test(m[1])).pop();
+    if (!last) return false;
+    if (/opacity:\s*0\s*(;|$)|background/.test(last[2])) return true;
+    /* translate: 0 0, translateZ(0) and rotateY(0deg) are where it was authored */
+    const end = last[2].replace(/var\(--[\w-]+, ([^)]*)\)/g, '$1');
+    return decls(end).some(([p, v]) => /^(transform|translate|rotate|scale)$/.test(p) && /[1-9]/.test(v) && v !== '1');
+  });
+  assert.ok(playList.length > 13);
+  assert.deepEqual(playList.filter((n) => !moves.has(n)), [], 'the list names a move that does not ship');
+  assert.deepEqual(playList.filter(endsAway), []);
+  assert.ok(['beat', 'fly', 'track', 'drop', 'pass'].every(endsAway), 'endsAway stopped recognising these');
+});
+
+/* `entry 40%` alone ends the active range at entry 100%, and anything already
+   further up the screen when the page loads stays hidden for good. */
+test('the play trigger stays active until the element has left', () => {
+  const trigger = decls(playRule.body).find(([p]) => p === 'timeline-trigger')[1];
+  assert.match(trigger, /entry \d+% cover 100%$/);
+});
+
+test('the docs list the moves data-dolly-play works on', () => {
+  const entrances = readme.split('Entrances. These resolve')[1].split('Continuous.')[0]
+    .match(/^\| `([^`]+)`/gm).map((r) => r.slice(3, -1));
+  const extra = playList.filter((n) => !entrances.includes(n));
+  assert.deepEqual(entrances.filter((n) => !playList.includes(n)), []);
+  for (const [file, doc] of [['README.md', readme], ['agents.md', read('../agents.md')]]) {
+    const line = doc.match(/on the 13\s+entrances and on ([\s\S]*?)[.;]/)?.[1] ?? '';
+    assert.deepEqual([...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]).sort(), [...extra].sort(), file);
+  }
+});
+
+test('every data-dolly-when value is documented', () => {
+  const values = [...new Set([...css.matchAll(/data-dolly-when="([^"]+)"/g)].map((m) => m[1]))];
+  assert.ok(values.length >= 4);
+  const section = readme.split('## Timing')[1].split('\n## ')[0];
+  assert.deepEqual([...section.matchAll(/^\| `([^`]+)`/gm)].map((m) => m[1]).sort(), values.sort());
+});
+
+/* Resolve the fallback cascade by hand: later rules win at equal specificity,
+   which is how a row of three once had its middle card land last. */
+test('stagger cascades in the documented order for every short row', () => {
+  const order = (kind, n) => Array.from({ length: n }, (_, k) => {
+    let i = 0, spec = -1;
+    for (const r of rules.filter((b) => !b.within.length && /--dolly-i\s*:/.test(b.body))) {
+      for (const sel of r.selector.split(',').map((x) => x.trim())) {
+        const m = sel.match(/^\[data-dolly-stagger(?:="(\w+)")?\] > :nth-(last-)?child\((?:(n)\+?)?(\d*)\)$/);
+        assert.ok(m, `unreadable stagger rule: ${sel}`);
+        if (m[1] && m[1] !== kind) continue;
+        const pos = m[2] ? n - k : k + 1;
+        if (m[3] ? pos < Number(m[4] || 0) : pos !== Number(m[4])) continue;
+        i = Number(decls(r.body).find(([p]) => p === '--dolly-i')[1]);
+      }
+    }
+    return i;
+  });
+  for (let n = 2; n <= 8; n++) {
+    const c = order('center', n), e = order('edges', n), d = order('', n);
+    const mid = (n - 1) / 2;
+    for (let k = 0; k < n - 1; k++) {
+      assert.ok(d[k] < d[k + 1], `default, row of ${n}: ${d}`);
+      if (k + 1 <= mid) assert.ok(c[k] > c[k + 1] && e[k] < e[k + 1], `row of ${n}: center ${c}, edges ${e}`);
+    }
+    assert.deepEqual([...c].reverse(), c);
+    assert.deepEqual([...e].reverse(), e);
+  }
+});
+
+/* steps(1, jump-none) is invalid and takes the whole declaration with it. */
+test('sequence never asks for a single jump-none step', () => {
+  const steps = [...css.matchAll(/steps\(([^;]*?), jump-none\)/g)].map((m) => m[1]);
+  assert.ok(steps.length >= 2);
+  assert.ok(steps.every((x) => /^max\(2, /.test(x)), steps.join(' | '));
+});
+
+test('keyboard focus shows an element finished', () => {
+  for (const attr of ['data-dolly', 'data-dolly-exit']) {
+    for (const how of [':focus-visible', ':has(:focus-visible)']) {
+      const rule = rules.find((r) => r.selector.startsWith(`[${attr}]${how}`));
+      assert.match(rule?.body ?? '', /animation-name: none !important/, `[${attr}]${how}`);
+    }
+  }
+});
+
+/* ---------- what ships ---------- */
+
+test('the minified file is current, and says the size we say', async () => {
+  const { build } = await import('../scripts/minify.mjs');
+  const { gzipSync } = await import('node:zlib');
+  const min = read('../src/dolly.min.css');
+  assert.equal(min, build(), 'src/dolly.min.css is stale: npm run build');
+  const kb = (gzipSync(min, { level: 9 }).length / 1000).toFixed(1);
+  assert.match(readme, new RegExp(`\\| Dolly \\| ${kb} kB CSS \\|`), `README size should be ${kb} kB`);
+  assert.match(read('../index.html'), new RegExp(`${kb} kB gzipped`), `homepage size should be ${kb} kB`);
+});
+
+test('bundlers keep the stylesheet, and every export exists', () => {
+  const pkg = JSON.parse(read('../package.json'));
+  assert.deepEqual(pkg.sideEffects, ['**/*.css'], 'webpack drops a CSS import marked side-effect free');
+  for (const file of Object.values(pkg.exports)) assert.ok(read('../' + file).length);
+});
+
+/* The cost table is the answer to every "it stutters" report. */
+test('the README and agents.md name every heavy move', () => {
+  const table = readme.split('These are heavier:')[1].split('\n\nIf a page')[0];
+  const moveCells = [...table.matchAll(/^\| (.*?) \|/gm)].map((m) => m[1]).join(' ')
+    .replace(/and the [^|]*? exits/g, '');
+  assert.deepEqual([...moveCells.matchAll(/`([^`]+)`/g)].map((m) => m[1]).sort(), [...heavyMoves].sort());
+  const n = moves.size - heavyMoves.length, e = exits.size - heavyExits.length;
+  assert.ok(readme.includes(`${n} of the ${moves.size} moves, and ${e} of the ${exits.size} exits, only use`));
+  const cost = read('../agents.md').split('## Cost')[1].split('\n## ')[0];
+  assert.deepEqual([...heavyMoves, ...heavyExits].filter((m) => !cost.includes('`' + m + '`')), []);
+});
+
+/* deploy.yml rewrites these links to add a fingerprint, and copies by name. */
+test('both pages link the minified file, and the deploy ships what they link', () => {
+  const deploy = read('../.github/workflows/deploy.yml');
+  for (const page of ['../index.html', '../moves.html']) {
+    const html = read(page);
+    assert.match(html, /<link rel="stylesheet" href="src\/dolly\.min\.css">/, page);
+    for (const [, file] of html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)) {
+      readFileSync(new URL('../' + file, import.meta.url));
+    }
+  }
+  assert.match(deploy, /cp [^\n]*src\/dolly\.min\.css[^\n]* _site\/src\//);
 });
