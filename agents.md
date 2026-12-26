@@ -144,8 +144,8 @@ Range phases differ by timeline. On the default and on `scene`, use `entry`,
 range is `normal` (the full scroller) — an `entry`/`cover` range copied from an
 entrance means nothing there and will not do what it looks like it does.
 
-`progress` and `travel` always read the page scroller and ignore
-`data-dolly-on`.
+`progress` and `travel` read the page scroller already. Inside a scene,
+`data-dolly-on="scene"` switches them to the scene.
 
 ## When it plays
 
@@ -226,7 +226,7 @@ Set as inline styles or in your own CSS.
 | Knob | Applies to | Default |
 | --- | --- | --- |
 | `--dolly-range` | any move or exit | the move's own range |
-| `--dolly-ease` | any move or exit | `linear` |
+| `--dolly-ease` | any move or exit but `sequence` | `linear`; `beat`, `beat-in`, `hold` and `data-dolly-play` have their own |
 | `--dolly-axis` | anything inside a sideways scroller: set `inline` | `block` |
 | `--dolly-duration` | `data-dolly-play` | `.6s`; `1.4s` for `draw`, `count` |
 | `--dolly-step`, `--dolly-per-row` | `data-dolly-stagger` | `6%`, one long row |
@@ -303,8 +303,7 @@ There is no Tailwind plugin and none is needed.
 Do not generate these; reach for JavaScript instead, and say so.
 
 - **No per-letter or per-word splitting.** CSS has no text-node access.
-- **No callbacks.** Scroll-driven animations fire no `animationstart` or
-  `animationend` — zero events, verified across a full sweep. For lazy-init or
+- **No callbacks.** There is no JavaScript API. For lazy-init or
   analytics on arrival, use an `IntersectionObserver` and keep Dolly for the
   motion.
 - **No formatted counters.** `42,350` with a separator is string work.

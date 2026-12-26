@@ -138,24 +138,17 @@ test('overflow: hidden is never used (it creates a scroll container)', () => {
   assert.ok(/overflow\s*:\s*clip/.test(css), 'clip is the approved form and should be in use');
 });
 
-test('reduced motion turns every move off', () => {
-  const off = rules.find(
-    (rule) =>
-      rule.within.some((at) => /prefers-reduced-motion\s*:\s*reduce/.test(at)) &&
-      rule.selector.includes('[data-dolly') &&
-      decls(rule.body).some(([p, v]) => p === 'animation-name' && v === 'none')
-  );
-  assert.ok(off, 'no @media (prefers-reduced-motion: reduce) rule setting animation-name: none');
-
-  /* The rule above is satisfied by [data-dolly] alone, so it cannot see
-     exits. They need their own. */
-  const exitOff = rules.find(
-    (rule) =>
-      rule.within.some((at) => /prefers-reduced-motion\s*:\s*reduce/.test(at)) &&
-      rule.selector.includes('[data-dolly-exit]') &&
-      decls(rule.body).some(([p, v]) => p === 'animation-name' && v === 'none')
-  );
-  assert.ok(exitOff, 'reduced motion does not turn exits off');
+/* Moves and exits, reduced motion and print: four separate promises, each
+   checked on its own so losing one cannot hide behind another. */
+test('reduced motion and print each turn every move and every exit off', () => {
+  for (const [what, inQuery] of [['reduced motion', /prefers-reduced-motion\s*:\s*reduce/], ['print', /\bprint\b/]]) {
+    for (const attr of ['[data-dolly]', '[data-dolly-exit]']) {
+      assert.ok(rules.some((r) => r.within.length === 1 && inQuery.test(r.within[0]) &&
+        r.selector.split(',').some((x) => x.trim() === attr) &&
+        decls(r.body).some(([p, v]) => p === 'animation-name' && /^none( !important)?$/.test(v))),
+      `${what} does not turn ${attr} off`);
+    }
+  }
 });
 
 /* `[data-dolly-range]` and `[data-dolly-ease]` are per-element overrides made
@@ -174,7 +167,6 @@ const singleAttributeSelector = /^\[[^\]]+\](\s*,\s*\[[^\]]+\])*$/;
    cannot override it and the knob silently does nothing for that move. */
 test('every built-in animation-range is overridable through --dolly-range', () => {
   const offenders = rules
-    .filter((rule) => rule.selector.startsWith('[data-dolly'))
     .flatMap((rule) =>
       decls(rule.body)
         .filter(([prop, value]) => prop === 'animation-range' && !value.includes('var(--dolly-range'))
@@ -231,7 +223,7 @@ test('moves whose `to` is not the authored state turn off without a timeline', (
 
   const moveOf = (kf) =>
     rules
-      .filter((r) => decls(r.body).some(([p, v]) => p === 'animation-name' && v === kf))
+      .filter((r) => decls(r.body).some(([p, v]) => p === 'animation-name' && v.split(',').some((x) => x.trim() === kf)))
       .map((r) => {
         const exit = r.selector.match(/\[data-dolly-exit="([^"]+)"\]/)?.[1];
         return exit ? `exit:${exit}` : (r.selector.match(/\[data-dolly="([^"]+)"\]/) || [])[1];
@@ -331,8 +323,8 @@ test('clip wipes have an end state of the same shape to interpolate to', () => {
         if (clips.length !== 1) continue;
         const shape = shapeOf(clips[0].decls.find(([p]) => p === 'clip-path')[1]);
         const sel = `[${attr}="${name}"]`;
-        const base = rules.find((r) => !r.within.length &&
-          r.selector.split(',').map((x) => x.trim()).includes(sel) &&
+        const base = rules.find((r) => !r.within.some((w) => /not \(|motion: reduce\)/.test(w)) &&
+          r.selector.split(/,(?![^(]*\))/).some((x) => x.trim().replace(/:where\(:not\(.*$/, '') === sel) &&
           decls(r.body).some(([p, v]) => p === 'clip-path' && shapeOf(v) === shape));
         if (!base) broken.push(`${sel} (${kf})`);
       }
@@ -566,16 +558,18 @@ const playRule = all.find((b) => b.within.some((w) => w.includes('animation-trig
   decls(b.body ?? '').some(([p]) => p === 'animation-trigger'));
 const playList = [...playRule.selector.matchAll(/\[data-dolly="([^"]+)"\]/g)].map((m) => m[1]);
 
+/* Does the last keyframe leave the element hidden, moved or resized? */
+const endsAway = (name) => [moves.get(name)].flat().some((k) => {
+  const last = [...frames.get(k).matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => /\bto\b|100%/.test(m[1])).pop();
+  if (!last) return false;
+  if (/opacity:\s*0\s*(;|$)|background/.test(last[2])) return true;
+  /* translate: 0 0, translateZ(0) and rotateY(0deg) are where it was authored */
+  const end = last[2].replace(/var\(--[\w-]+, ([^)]*)\)/g, '$1');
+  return decls(end).some(([p, v]) => /^(transform|translate|rotate|scale)$/.test(p) && /[1-9]/.test(v) && v !== '1');
+});
+
 /* A move that finishes hidden or displaced would play once and be gone. */
 test('data-dolly-play only covers moves that end as authored', () => {
-  const endsAway = (name) => [moves.get(name)].flat().some((k) => {
-    const last = [...frames.get(k).matchAll(/([^{}]+)\{([^}]*)\}/g)].filter((m) => /\bto\b|100%/.test(m[1])).pop();
-    if (!last) return false;
-    if (/opacity:\s*0\s*(;|$)|background/.test(last[2])) return true;
-    /* translate: 0 0, translateZ(0) and rotateY(0deg) are where it was authored */
-    const end = last[2].replace(/var\(--[\w-]+, ([^)]*)\)/g, '$1');
-    return decls(end).some(([p, v]) => /^(transform|translate|rotate|scale)$/.test(p) && /[1-9]/.test(v) && v !== '1');
-  });
   assert.ok(playList.length > 13);
   assert.deepEqual(playList.filter((n) => !moves.has(n)), [], 'the list names a move that does not ship');
   assert.deepEqual(playList.filter(endsAway), []);
@@ -584,9 +578,15 @@ test('data-dolly-play only covers moves that end as authored', () => {
 
 /* `entry 40%` alone ends the active range at entry 100%, and anything already
    further up the screen when the page loads stays hidden for good. */
-test('the play trigger stays active until the element has left', () => {
-  const trigger = decls(playRule.body).find(([p]) => p === 'timeline-trigger')[1];
-  assert.match(trigger, /entry \d+% cover 100%$/);
+test('the play trigger is wired up, and stays active until the element has left', () => {
+  const d = Object.fromEntries(decls(playRule.body));
+  const [, name, rest] = d['timeline-trigger'].match(/^(--[\w-]+) (.*)$/);
+  assert.equal(d['animation-trigger'], `${name} play-once`, 'a trigger nobody fires leaves the element hidden');
+  /* 0px: scroll-padding otherwise puts entry 40% out of a footer's reach */
+  assert.match(rest, /^view\(var\(--dolly-axis, block\) 0px\) entry \d+% cover 100%$/);
+  assert.equal(d['animation-timeline'], 'auto');
+  assert.equal(d['animation-delay'], 'var(--dolly-wait, 0s)', 'staggered cards would all land at once');
+  assert.ok(playRule.selector.includes(':not([data-dolly-on])'), 'scene and page moves keep their timeline');
 });
 
 test('the docs list the moves data-dolly-play works on', () => {
@@ -600,11 +600,51 @@ test('the docs list the moves data-dolly-play works on', () => {
   }
 });
 
-test('every data-dolly-when value is documented', () => {
-  const values = [...new Set([...css.matchAll(/data-dolly-when="([^"]+)"/g)].map((m) => m[1]))];
-  assert.ok(values.length >= 4);
+/* Resolve var() for one element, given the custom properties set on it. */
+const resolve = (value, vars) => {
+  for (let at; (at = value.lastIndexOf('var(')) >= 0; ) {   /* the last one has none inside it */
+    let end = at + 4;
+    for (let depth = 1; depth; end++) depth += { '(': 1, ')': -1 }[value[end]] ?? 0;
+    const [name, ...fallback] = value.slice(at + 4, end - 1).split(',');
+    const set = vars[name.trim()];
+    value = value.slice(0, at) + (set !== undefined && set !== 'initial' ? set : fallback.join(',').trim()) + value.slice(end);
+  }
+  return value;
+};
+const presets = Object.fromEntries(['early', 'middle', 'late', 'end'].map((v) => [v, Object.assign({},
+  ...rules.filter((r) => r.selector.includes(`[data-dolly-when="${v}"]`)).map((r) => Object.fromEntries(decls(r.body))))]));
+const staggerRule = rules.find((r) => r.selector === '[data-dolly-stagger] > [data-dolly]');
+/* "entry calc(0% + min(2 * 6%, 1000%)) cover ..." -> [phase, number, phase, number] */
+const staggered = (vars, i) => {
+  const own = Object.fromEntries(decls(staggerRule.body));
+  const all = { ...vars, '--dolly-i': String(i) };
+  all['--dolly-offset'] = resolve(own['--dolly-offset'], all);
+  const m = resolve(own['animation-range'], all).match(/^\s*(\w+) calc\((.*)\)\s+(\w+) calc\((.*)\)\s*$/);
+  const sum = (x) => Function(`return ${x.replace(/%/g, '').replace(/min/g, 'Math.min')}`)();
+  return [m[1], sum(m[2]), m[3], sum(m[4])];
+};
+
+test('data-dolly-when does what its table says, alone and in a stagger', () => {
+  const plain = resolve(decls(rules.find((r) => r.selector === '[data-dolly]').body).find(([p]) => p === 'animation-range')[1], {});
+  assert.ok(Object.values(presets.early).every((v) => v === 'initial'), '`early` is the default, so it only clears');
+  for (const key of Object.keys(presets.end)) {
+    for (const v of Object.keys(presets)) assert.ok(key in presets[v], `${v} leaves ${key} to an outer data-dolly-when`);
+  }
+  assert.equal(presets.end['--dolly-when'], 'entry 0% entry 100%', 'the last thing on a page only ever reaches entry 100%');
+  assert.equal(presets.end['--dolly-inset'], '0px');
+  for (const [v, vars] of Object.entries(presets)) {
+    const [f, a, t, b] = staggered(vars, 0);
+    assert.equal(`${f} ${a}% ${t} ${b}%`, v === 'early' ? plain.trim() : vars['--dolly-when'], `${v}: first card of a stagger`);
+    let before = -1;
+    for (let i = 0; i <= 8; i++) {
+      const [, start, phase, end] = staggered(vars, i);
+      assert.ok(start >= before && start < end, `${v}, card ${i}`);
+      assert.ok(end <= (v === 'end' ? 100 : 90), `${v}: card ${i} ends at ${phase} ${end}%, on its way out`);
+      before = start;
+    }
+  }
   const section = readme.split('## Timing')[1].split('\n## ')[0];
-  assert.deepEqual([...section.matchAll(/^\| `([^`]+)`/gm)].map((m) => m[1]).sort(), values.sort());
+  assert.deepEqual([...section.matchAll(/^\| `([^`]+)`/gm)].map((m) => m[1]).sort(), Object.keys(presets).sort());
 });
 
 /* Resolve the fallback cascade by hand: later rules win at equal specificity,
@@ -636,19 +676,64 @@ test('stagger cascades in the documented order for every short row', () => {
   }
 });
 
-/* steps(1, jump-none) is invalid and takes the whole declaration with it. */
-test('sequence never asks for a single jump-none step', () => {
-  const steps = [...css.matchAll(/steps\(([^;]*?), jump-none\)/g)].map((m) => m[1]);
-  assert.ok(steps.length >= 2);
-  assert.ok(steps.every((x) => /^max\(2, /.test(x)), steps.join(' | '));
+/* Where CSS can count siblings the arithmetic does it instead. Evaluate it. */
+test('stagger arithmetic: order, rows, and a short last row', () => {
+  const at = (kind, count, perRow) => Array.from({ length: count }, (_, k) => {
+    const selector = `[data-dolly-stagger${kind ? `="${kind}"` : ''}] > :nth-child(n)`;
+    const r = rules.find((x) => x.selector === selector && x.within.some((w) => w.includes('sibling-index')));
+    const vars = perRow ? { '--dolly-per-row': String(perRow) } : {};
+    const own = Object.fromEntries(decls(r.body));
+    for (const name of ['--dolly-col', '--dolly-n-1']) if (own[name]) vars[name] = `(${resolve(own[name], vars)})`;
+    const js = resolve(own['--dolly-i'], vars).replace(/sibling-index\(\)/g, k + 1).replace(/sibling-count\(\)/g, count)
+      .replace(/calc/g, '').replace(/round\(down,/g, 'floor(');
+    return Function('min', 'max', 'mod', 'floor', `return ${js}`)(Math.min, Math.max, (a, b) => a % b, (a) => Math.floor(a));
+  });
+  assert.deepEqual(at('', 7, 4), [0, 1, 2, 3, 0, 1, 2]);
+  assert.deepEqual(at('', 11), [0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8]);
+  assert.deepEqual(at('center', 7, 4), [1, 0, 0, 1, 1, 0, 1]);
+  assert.deepEqual(at('edges', 7, 4), [0, 1, 1, 0, 0, 1, 0]);
+  assert.deepEqual(at('center', 5), [2, 1, 0, 1, 2]);
+  assert.deepEqual(at('edges', 5), [0, 1, 2, 1, 0]);
 });
 
+/* steps(1, jump-none) is invalid and takes the whole declaration with it. */
+test('sequence steps by columns across and rows down, never a single step', () => {
+  const rule = rules.find((r) => r.selector === '[data-dolly="sequence"]' && /steps/.test(r.body));
+  const steps = [...rule.body.matchAll(/steps\(([^;]*?), jump-none\)/g)].map((m) => m[1]);
+  assert.deepEqual(steps, ['max(2, var(--dolly-cols))', 'max(2, var(--dolly-rows))']);
+});
+
+test('--dolly-ease reaches every move but sequence', () => {
+  const fixed = rules.flatMap((r) => decls(r.body)
+    .filter(([p, v]) => p === 'animation-timing-function' && !v.includes('var(--dolly-ease')).map(() => r.selector));
+  assert.deepEqual(fixed, ['[data-dolly="sequence"]']);
+});
+
+/* Focus holds the last frame, so a move that ends hidden or displaced has to
+   drop its animation instead. */
 test('keyboard focus shows an element finished', () => {
-  for (const attr of ['data-dolly', 'data-dolly-exit']) {
-    for (const how of [':focus-visible', ':has(:focus-visible)']) {
-      const rule = rules.find((r) => r.selector.startsWith(`[${attr}]${how}`));
-      assert.match(rule?.body ?? '', /animation-name: none !important/, `[${attr}]${how}`);
+  const focus = (start) => rules.filter((r) => r.selector.startsWith(start) && !r.selector.includes('"reveal"'));
+  for (const how of [':focus-visible', ':has(:focus-visible)']) {
+    const [hold, drop] = focus(`[data-dolly]${how}`);
+    for (const d of ['animation-timeline: auto', 'animation-duration: 0s', 'animation-delay: 0s']) {
+      assert.ok(hold.body.includes(`${d} !important`), `${how}: ${d}`);
     }
+    assert.match(drop.body, /animation-name: none !important/);
+    const covered = (hold.selector.split(':not(')[1] + drop.selector);
+    assert.deepEqual([...moves.keys()].filter((n) => endsAway(n) && !covered.includes(`"${n}"`)), []);
+    assert.match(focus(`[data-dolly-exit]${how}`)[0].body, /animation-name: none !important/);
+  }
+});
+
+/* inset(0) clips focus rings and anything positioned outside the box, so it
+   may only be there while the wipe can run. */
+test('wipes only clip while they can play', () => {
+  const clips = rules.filter((r) => decls(r.body).some(([p, v]) => p === 'clip-path' && v === 'inset(0)'));
+  assert.equal(clips.length, 2);
+  for (const r of clips) {
+    assert.ok(r.within.includes('@supports (animation-timeline: view())'));
+    assert.ok(r.within.includes('@media screen and (prefers-reduced-motion: no-preference)'));
+    assert.equal((r.selector.match(/:where\(:not\(:focus-visible, :has\(:focus-visible\)\)\)/g) ?? []).length, 2);
   }
 });
 

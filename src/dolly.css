@@ -62,7 +62,7 @@
   animation-timing-function: var(--dolly-ease, linear);
   /* view(var(--dolly-axis)) so a horizontal scroller works: the block-axis
      default never makes progress there, leaving entrances stuck invisible. */
-  animation-timeline: view(var(--dolly-axis, block));
+  animation-timeline: view(var(--dolly-axis, block) var(--dolly-inset, auto));
   animation-range: var(--dolly-range, var(--dolly-when, entry 0% cover 35%));
 }
 
@@ -70,12 +70,30 @@
    over before the element reaches the middle of the screen; `middle` plays
    where people are looking. `end` is for the last thing on a page, which
    never travels far enough up the screen to finish the others.
-   --dolly-when inherits, so one attribute on <main> sets every entrance in
-   it. A --dolly-range on the element still wins. */
-[data-dolly-when="early"]  { --dolly-when: entry 0% cover 35%;  --dolly-start: 0%;  --dolly-end: 35% }
-[data-dolly-when="middle"] { --dolly-when: cover 15% cover 50%; --dolly-start: 15%; --dolly-end: 50% }
-[data-dolly-when="late"]   { --dolly-when: cover 30% cover 70%; --dolly-start: 30%; --dolly-end: 70% }
-[data-dolly-when="end"]    { --dolly-when: entry 0% entry 100% }
+
+   Everything here inherits, so one attribute on <main> sets every entrance in
+   it, and the nearest one wins. --dolly-when is the range for an element on
+   its own; the rest are the same range in pieces, for staggers, which have to
+   move both ends of it. A --dolly-range on the element still wins over all of
+   them. `early` clears the lot, so each move falls back to its own default. */
+[data-dolly-when="early"] {
+  --dolly-when: initial; --dolly-from: initial; --dolly-to: initial; --dolly-start: initial;
+  --dolly-end: initial; --dolly-room: initial; --dolly-shift: initial; --dolly-inset: initial;
+}
+[data-dolly-when="middle"], [data-dolly-when="late"] {
+  --dolly-from: cover; --dolly-to: cover; --dolly-shift: 1; --dolly-inset: auto;
+}
+/* --dolly-room is how far a stagger may push the range. Without it the ninth
+   card of a `late` row would still be fading in as it left the screen. */
+[data-dolly-when="middle"] { --dolly-when: cover 15% cover 50%; --dolly-start: 15%; --dolly-end: 50%; --dolly-room: 40% }
+[data-dolly-when="late"]   { --dolly-when: cover 30% cover 70%; --dolly-start: 30%; --dolly-end: 70%; --dolly-room: 20% }
+/* The end of the range stays put, or the last card would never land. The zero
+   inset ignores scroll-padding: with any at the bottom of the scroller, a
+   footer cannot reach entry 100% either. */
+[data-dolly-when="end"] {
+  --dolly-when: entry 0% entry 100%; --dolly-from: entry; --dolly-to: entry; --dolly-start: 0%;
+  --dolly-end: 100%; --dolly-room: 80%; --dolly-shift: 0; --dolly-inset: 0px;
+}
 
 [data-dolly="fade"]      { animation-name: dolly-fade }
 [data-dolly="tilt-up"]   { animation-name: dolly-tilt-up }
@@ -96,7 +114,14 @@
    and `none` does not interpolate with inset(): the browser swaps halfway
    through instead of wiping. inset(0) clips nothing, so the element looks
    exactly as authored, but gives the wipe something to travel to. */
-[data-dolly="reveal"], [data-dolly="wipe-up"] { clip-path: inset(0) }
+/* Only while a wipe can play, and not around the keyboard focus: inset(0)
+   does clip an outline, and anything positioned outside the box. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-dolly="reveal"]:where(:not(:focus-visible, :has(:focus-visible))),
+    [data-dolly="wipe-up"]:where(:not(:focus-visible, :has(:focus-visible))) { clip-path: inset(0) }
+  }
+}
 
 /* Scroll-linked rather than element-linked: these track the scrollport
    itself, so they run the whole length of the page instead of resolving
@@ -577,24 +602,16 @@
 
 [data-dolly-stagger] > [data-dolly] {
   /* still routed through --dolly-range, so a per-element override inside a
-     stagger container keeps working rather than silently doing nothing */
+     stagger container keeps working rather than silently doing nothing. The
+     pieces come from data-dolly-when; without it this is
+     entry <offset> cover <35% + offset>. */
+  --dolly-offset: min(var(--dolly-i, 0) * var(--dolly-step, 6%), var(--dolly-room, 1000%));
   animation-range: var(--dolly-range,
-    entry calc(var(--dolly-i, 0) * var(--dolly-step, 6%))
-    cover calc(35% + var(--dolly-i, 0) * var(--dolly-step, 6%)));
+    var(--dolly-from, entry) calc(var(--dolly-start, 0%) + var(--dolly-offset))
+    var(--dolly-to, cover) calc(var(--dolly-end, 35%) + var(--dolly-shift, 1) * var(--dolly-offset)));
   /* read by data-dolly-play, where cards arrive together and the cascade is
      a delay instead of an offset */
   --dolly-wait: calc(var(--dolly-i, 0) * var(--dolly-delay, 80ms));
-}
-[data-dolly-when] [data-dolly-stagger] > [data-dolly],
-[data-dolly-stagger][data-dolly-when] > [data-dolly] {
-  animation-range: var(--dolly-range,
-    cover calc(var(--dolly-start, 0%) + var(--dolly-i, 0) * var(--dolly-step, 6%))
-    cover calc(var(--dolly-end, 35%) + var(--dolly-i, 0) * var(--dolly-step, 6%)));
-}
-[data-dolly-when="end"] [data-dolly-stagger] > [data-dolly],
-[data-dolly-stagger][data-dolly-when="end"] > [data-dolly] {
-  animation-range: var(--dolly-range,
-    entry calc(var(--dolly-i, 0) * var(--dolly-step, 6%)) entry 100%);
 }
 
 [data-dolly-stagger] > :nth-child(1) { --dolly-i: 0 }
@@ -630,20 +647,22 @@
 /* Where CSS can count siblings, a grid restarts the cascade on every row:
    set --dolly-per-row to its column count. The cap of 8 stays on purpose.
    Every step pushes the range further up the screen, and past about ten a
-   card would still be arriving as it left. */
+   card would still be arriving as it left.
+   --dolly-n-1 is the length of this card's own row less one, so a short last
+   row finds its own middle. */
 @supports (z-index: calc(mod(sibling-index(), 2))) {
   [data-dolly-stagger] > :nth-child(n) {
     --dolly-i: min(8, mod(sibling-index() - 1, var(--dolly-per-row, 9999)));
   }
   [data-dolly-stagger="center"] > :nth-child(n) {
     --dolly-col: mod(sibling-index() - 1, var(--dolly-per-row, 9999));
-    --dolly-n-1: calc(min(sibling-count(), var(--dolly-per-row, 9999)) - 1);
+    --dolly-n-1: calc(min(sibling-count() - sibling-index() + 1 + var(--dolly-col), var(--dolly-per-row, 9999)) - 1);
     --dolly-i: min(8, round(down, max(var(--dolly-col) - var(--dolly-n-1) / 2,
                                       var(--dolly-n-1) / 2 - var(--dolly-col)), 1));
   }
   [data-dolly-stagger="edges"] > :nth-child(n) {
     --dolly-col: mod(sibling-index() - 1, var(--dolly-per-row, 9999));
-    --dolly-n-1: calc(min(sibling-count(), var(--dolly-per-row, 9999)) - 1);
+    --dolly-n-1: calc(min(sibling-count() - sibling-index() + 1 + var(--dolly-col), var(--dolly-per-row, 9999)) - 1);
     --dolly-i: min(8, var(--dolly-col), var(--dolly-n-1) - var(--dolly-col));
   }
 }
@@ -720,7 +739,12 @@
 [data-dolly-exit="whip"]      { animation-name: dolly-whip-exit }
 
 /* Same reason as the entrance wipes: something of the same shape to leave from. */
-[data-dolly-exit="reveal"], [data-dolly-exit="wipe-up"] { clip-path: inset(0) }
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-dolly-exit="reveal"]:where(:not(:focus-visible, :has(:focus-visible))),
+    [data-dolly-exit="wipe-up"]:where(:not(:focus-visible, :has(:focus-visible))) { clip-path: inset(0) }
+  }
+}
 
 /* ---------- play once ---------- *
 
@@ -739,7 +763,8 @@
    up the screen than that when the page loads would wait forever at
    opacity 0. It starts on an `entry` offset for the same reason: every
    element reaches those, even the last one on the page, and a `cover` offset
-   it might never reach. Neither is a knob.
+   it might never reach. Neither is a knob. The 0px inset ignores the
+   scroller's scroll-padding, which can put entry 40% out of a footer's reach.
 
    An allow-list, not `[data-dolly]`: a move that ENDS hidden or displaced
    (beat, fly, track) would play once and leave the element there. Anything
@@ -756,11 +781,12 @@
       [data-dolly="iris"], [data-dolly="letter"], [data-dolly="draw"],
       [data-dolly="count"]) {
     animation-timeline: auto;
-    animation-range: normal;
+    /* means nothing to a timed animation, but the knob stays honoured */
+    animation-range: var(--dolly-range, normal);
     animation-duration: var(--dolly-duration, .6s);
     animation-delay: var(--dolly-wait, 0s);
     animation-timing-function: var(--dolly-ease, cubic-bezier(.22,1,.36,1));
-    timeline-trigger: --dolly-play view(var(--dolly-axis, block)) entry 40% cover 100%;
+    timeline-trigger: --dolly-play view(var(--dolly-axis, block) 0px) entry 40% cover 100%;
     animation-trigger: --dolly-play play-once;
   }
   :where([data-dolly-play], [data-dolly-play] *):not([data-dolly-on])[data-dolly]:is(
@@ -773,11 +799,20 @@
 
    Tabbing scrolls a link only just into view, where an entrance has barely
    begun, so focus landed on something at a third of its opacity. Whatever
-   holds the focus is shown as authored. The moves left out never hide
-   anything, and dropping one mid-scroll would throw the focused link
-   somewhere else. Two rules, so a browser without :has() keeps the first. */
-[data-dolly]:focus-visible:not([data-dolly="track"], [data-dolly="parallax"], [data-dolly="zoom"]) { animation-name: none !important }
-[data-dolly]:has(:focus-visible):not([data-dolly="track"], [data-dolly="parallax"], [data-dolly="zoom"]) { animation-name: none !important }
+   holds the focus is shown finished: no timeline and no duration leaves the
+   animation on its last frame. Dropping the animation instead would restart a
+   play-once move when the focus moved on.
+
+   The second pair is for moves whose last frame is not the element as
+   authored; those do drop it. track, parallax and zoom never hide anything,
+   and stopping one mid-scroll would throw the focused link somewhere else.
+   Rules with :has() are separate so a browser without it keeps the others. */
+[data-dolly]:focus-visible:not([data-dolly="track"], [data-dolly="parallax"], [data-dolly="zoom"]) { animation-timeline: auto !important; animation-duration: 0s !important; animation-delay: 0s !important }
+[data-dolly]:has(:focus-visible):not([data-dolly="track"], [data-dolly="parallax"], [data-dolly="zoom"]) { animation-timeline: auto !important; animation-duration: 0s !important; animation-delay: 0s !important }
+[data-dolly]:focus-visible:is([data-dolly="beat"], [data-dolly="beat-in"], [data-dolly="fly"], [data-dolly="drop"], [data-dolly="pass"], [data-dolly="mask"],
+  [data-dolly="sequence"], [data-dolly="iris"], [data-dolly="progress"], [data-dolly="travel"]) { animation-name: none !important }
+[data-dolly]:has(:focus-visible):is([data-dolly="beat"], [data-dolly="beat-in"], [data-dolly="fly"], [data-dolly="drop"], [data-dolly="pass"], [data-dolly="mask"],
+  [data-dolly="sequence"], [data-dolly="iris"], [data-dolly="progress"], [data-dolly="travel"]) { animation-name: none !important }
 [data-dolly-exit]:focus-visible { animation-name: none !important }
 [data-dolly-exit]:has(:focus-visible) { animation-name: none !important }
 

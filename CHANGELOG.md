@@ -15,7 +15,7 @@ follows [semantic versioning](https://semver.org).
   animation range by hand. It inherits, so one attribute covers a section.
 - `--dolly-per-row` restarts a stagger on each row of a grid, in Chrome 138+
   and Safari 26.2+.
-- `src/dolly.min.css` ships in the package, 3.1 kB gzipped. The CDN link no
+- `src/dolly.min.css` ships in the package, 3.2 kB gzipped. The CDN link no
   longer depends on jsDelivr making one. `agents.md` ships too.
 
 ### Fixed
@@ -24,6 +24,9 @@ follows [semantic versioning](https://semver.org).
   the package said it had no side effects.
 - Tabbing to a link inside an animated element left it part-faded. Whatever
   holds the keyboard focus is now shown finished.
+- `reveal` and `wipe-up` kept clipping the element when motion was off, in print
+  and around the keyboard focus, which could cut off focus outlines and anything
+  positioned outside the box.
 - `data-dolly-stagger="center"` landed the middle card last in a row of three.
   Rows shorter than eight now cascade in the right order.
 - `sequence` slid instead of stepping when `--dolly-rows` was left at 1.

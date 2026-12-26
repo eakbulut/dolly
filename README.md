@@ -107,7 +107,8 @@ This is still CSS. It uses `animation-trigger`, which Chrome and Edge have from
 version 146. Other browsers ignore the attribute and follow the scroll.
 
 It works on the 13 entrances and on `push`, `pull`, `swing`, `tumble`, `hold`,
-`iris`, `letter`, `draw` and `count`. Moves that end off screen, like `fly` or
+`iris`, `letter`, `draw` and `count`. `--dolly-range` doesn't apply: a move
+starts once it is 40% of the way in. Moves that end off screen, like `fly` or
 `beat`, would play once and be gone, so they keep following the scroll. So does
 anything with `data-dolly-on`.
 
@@ -396,8 +397,8 @@ stroke needs to keep a constant width, scale the SVG uniformly instead.
 nothing on this timeline, so a `--dolly-range` copied off an entrance will not
 do what it looks like it does.
 
-`progress` and `travel` already read the page scroller and ignore this
-attribute; they have nowhere else to read from.
+`progress` and `travel` already read the page scroller, so they don't need
+this. Inside a scene, `data-dolly-on="scene"` does switch them to the scene.
 
 ## Knobs
 
@@ -412,7 +413,7 @@ attribute you add; the rest are plain custom properties.
 | `--dolly-step` / `--dolly-per-row` | `data-dolly-stagger` | `6%` / one long row |
 | `--dolly-delay` | `data-dolly-stagger` with `data-dolly-play` | `80ms` |
 | `--dolly-axis` | any move or exit in a sideways scroller | `block` |
-| `data-dolly-ease` + `--dolly-ease` | any move or exit | `linear` |
+| `data-dolly-ease` + `--dolly-ease` | any move or exit but `sequence` | `linear`. `beat`, `beat-in`, `hold` and `data-dolly-play` have their own curves. |
 | `--dolly-scene` | `data-dolly-scene` | `300vh` |
 | `--dolly-depth` | `parallax` | `4rem` |
 | `--dolly-zoom` | `zoom` | `1.12` |
@@ -514,7 +515,7 @@ Sizes are minified and gzipped.
 | sal.js | 1.8 kB JS + CSS | yes | no | last published 2021 |
 | usal | 7.5 kB JS | **no** | **no** | active |
 | Motion | 43.8 kB (React) | yes, in SSR HTML | yes | active |
-| Dolly | 3.1 kB CSS | no | yes | — |
+| Dolly | 3.2 kB CSS | no | yes | — |
 
 Two of those deserve credit: usal never pre-hides, and ScrollReveal's
 `html.sr` scoping is the least-bad version of hiding. Motion is a different
@@ -528,9 +529,8 @@ Each of these was tested, not assumed:
 - **No text splitting.** `split-letter` / `split-word` effects need `<span>`s
   inserted into a text node. CSS has no text-node access, so per-letter
   animation is out.
-- **No callbacks.** Scroll-driven animations fire no `animationstart` or
-  `animationend` — measured across a full scroll sweep in Chrome, forward and
-  back: zero events. If you need to lazy-init a map or fire analytics when a
+- **No callbacks.** Dolly has no JavaScript, so it has nothing to call you back
+  with. If you need to lazy-init a map or fire analytics when a
   section arrives, use an IntersectionObserver for that and keep Dolly for
   the motion.
 - **No number counters with formatting.** `@property` can animate an integer
@@ -557,9 +557,9 @@ In a grid, set `--dolly-per-row` to the number of columns and the cascade starts
 again on each row. That needs `sibling-index()`, in Chrome 138+ and Safari
 26.2+. Elsewhere the grid staggers as one long row.
 
-The ninth child and everything after it arrive together. Each step moves the
-animation further up the screen, and past about ten a card would still be
-arriving as it scrolled away.
+The ninth child and everything after it arrive together, and a `late` grid stops
+spreading sooner than that. Each step moves the animation further up the screen,
+and a card pushed much further would still be arriving as it scrolled away.
 
 ## Gotchas
 
