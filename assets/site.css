@@ -1,5 +1,5 @@
-/* Shared by index.html and moves.html: tokens and self-hosted fonts only.
-   Nothing here animates and nothing here styles a component; each page owns
+/* Shared by index.html and moves.html: tokens, self-hosted fonts, and the
+   two rules both pages need. Nothing here animates; each page owns
    its own layout in its own <style>.
 
    Fonts are Latin subsets of the google/fonts variable files, pinned to one
@@ -35,26 +35,53 @@
   size-adjust: 108.3%; ascent-override: 86.5%; descent-override: 21.2%; line-gap-override: 0% }
 
 :root {
-  /* Contrast against --paper: ink 17.0:1, ink-soft 8.1:1, accent 5.4:1.
-     Against --accent: paper 5.4:1, white 6.0:1. Against --block: ink 9.5:1. */
-  --paper: #F3EEE3;      /* warm house paper */
-  --ink: #141310;
-  --ink-soft: #4F4A40;
-  --accent: #2B4BE8;     /* the one strong colour */
-  --block: #D9A441;      /* muted ochre, for flat panels only */
-  --surface: #E8E1D2;    /* code wells on paper */
-  --rule: #CFC6B4;
-  --cinema: #0B0A09;     /* the auditorium, homepage ground */
+  /* Flat colour fields with cream type on them. Contrast of --cream on each:
+     tomato 4.6:1, teal 7.1:1, blue 8.4:1, plum 13:1, ink 16:1. Tomato is the
+     tight one, so type on it is cream, never pink. */
+  --cream: #FFF0D6;
+  --tomato: #CC321E;
+  --plum: #4B1231;
+  --blue: #213F94;
+  --teal: #0E5A54;
+  --ink: #1D0E12;
+  --pink: #F7B4AE;       /* code and labels on plum, blue, teal and ink */
+  --gold: #FFC857;       /* the drawn line */
+  --well: #F3DDB8;       /* code wells on cream */
+  --soft: #6A4A45;       /* secondary type on cream */
 
   --display: "Jost", "Jost Fallback", sans-serif;
-  --sans: "Jost", "Jost Fallback", sans-serif;
   --mono: "Azeret Mono", "Azeret Mono Fallback", ui-monospace, monospace;
-  --gutter: clamp(20px, 4vw, 56px);
+  --gutter: clamp(20px, 5vw, 80px);
 
-  --t-00: 12px;
-  --t-02: clamp(14px, .8rem + .2vw, 15.5px);
-  --t-03: clamp(17px, .95rem + .3vw, 19px);
-  --t-04: clamp(19px, 1rem + .6vw, 23px);
-  --t-06: clamp(28px, 1.3rem + 2vw, 44px);
-  --t-08: clamp(40px, 1.6rem + 6vw, 96px);
+  /* rem, not px, so a reader's own text size is respected */
+  --t-00: .8125rem;
+  --t-02: clamp(.9375rem, .88rem + .2vw, 1.0625rem);
+  --t-03: clamp(1.0625rem, .95rem + .45vw, 1.375rem);
+  --t-07: clamp(min(2.6rem, 13vw), 7vw, 7rem);
+}
+
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }
+
+/* One line that says why nothing is moving, shown only when it isn't. */
+.still { display: none }
+@supports not (animation-timeline: view()) {
+  .moving { display: none }
+  .still.old { display: block }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: reduce) {
+    .moving { display: none }
+    .still.calm { display: block }
+  }
+}
+
+/* On paper: dark type, no colour fields, nothing about scrolling. */
+@media print {
+  :root { --tomato: #fff; --plum: #fff; --blue: #fff; --teal: #fff; --pink: #6A4A45; --gold: #1D0E12 }
+  /* !important: each page's own <style> comes after this file */
+  body { color: var(--ink) !important }
+  .ink, .index { background: none !important }
+  .moving { display: none }
 }

@@ -40,6 +40,11 @@ Or link the file directly:
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dollyjs/core@0/src/dolly.min.css">
 ```
 
+In TypeScript, import it by its file name so the usual `*.css` typings cover
+it: `import "@dollyjs/core/dolly.css"`. React's `style` type doesn't know about
+custom properties, so knobs need a cast:
+`style={{ "--dolly-step": "4%" } as React.CSSProperties}`.
+
 It works next to Tailwind, plain CSS or any framework, and only touches
 elements with a `data-dolly` attribute.
 
@@ -57,15 +62,57 @@ become spaces:
 Add the attribute to markup you already have:
 
 ```html
-<section data-dolly="fade">…</section>
-<img data-dolly="dolly-in" src="…" alt="…">
-<div data-dolly="progress"></div>
+<main data-dolly-when="middle">
+  <section data-dolly="fade">…</section>
+  <img data-dolly="dolly-in" src="…" alt="…">
+</main>
 ```
 
-Entrance moves run on a view timeline over `entry 0% cover 35%` — they scrub
-with the scroll as the element comes up the viewport, and are finished by the
-time it is comfortably on screen. An unknown value animates nothing and leaves
-the element exactly as authored.
+Moves follow the scrollbar. `data-dolly-when="middle"` plays them across the
+middle of the screen, where people are looking. Without it they finish lower
+down, which is easy to miss. An unknown `data-dolly` value animates nothing and
+leaves the element exactly as authored.
+
+## Timing
+
+`data-dolly-when` picks where on the screen entrances play. It inherits, so one
+attribute on `<main>` covers everything inside it.
+
+```html
+<main data-dolly-when="middle">…</main>
+```
+
+| Value | Plays |
+| --- | --- |
+| `early` | low on the screen, finished before the element reaches the middle. The default. |
+| `middle` | across the middle, where people are looking |
+| `late` | higher up. For dense grids. |
+| `end` | as the element comes into view, finished once all of it is showing. For footers and the last section, which can't scroll far enough up to finish the others. |
+
+`--dolly-range` still overrides it on any element.
+
+## Play once
+
+By default a move follows the scroll, so stopping halfway leaves it halfway.
+Add `data-dolly-play` and it starts once the element is on screen, then finishes
+by itself. It doesn't run again on the way back up.
+
+```html
+<h2 data-dolly="tilt-up" data-dolly-play>…</h2>
+<main data-dolly-play>…every entrance in here…</main>
+```
+
+It takes `--dolly-duration` (default `.8s`, or `1.4s` for `draw` and `count`).
+Inside `data-dolly-stagger`, cards start `--dolly-delay` apart (default `80ms`).
+
+This is still CSS. It uses `animation-trigger`, which Chrome and Edge have from
+version 146. Other browsers ignore the attribute and follow the scroll.
+
+It works on the 13 entrances and on `push`, `pull`, `swing`, `tumble`, `hold`,
+`iris`, `letter`, `draw` and `count`. `--dolly-range` doesn't apply: a move
+starts once the element is fully on screen. Moves that end off screen, like `fly` or
+`beat`, would play once and be gone, so they keep following the scroll. So does
+anything with `data-dolly-on`.
 
 ## Moves
 
@@ -143,8 +190,10 @@ element-widths instead. Keep `--dolly-cols` in single digits and put the
 frames in rows.
 
 Pick the format by what the cells contain. Flat or synthetic art palettises
-extremely well: this site's own leader is forty-eight cells at 384px — a
-4608×1536 sheet — and weighs 187 kB as a 64-colour PNG. For photographic
+extremely well: the countdown on this site's moves page is thirty-six cells at
+208px, a 2496×624 sheet, and weighs 48 kB as a 64-colour PNG. Make cells about
+twice the size you show them. A bigger sheet looks no better and has to be
+decoded into memory in full. For photographic
 sequences the choice flips to WebP, which additionally caps any dimension at
 16383px. PNG has no such limit.
 
@@ -350,8 +399,8 @@ stroke needs to keep a constant width, scale the SVG uniformly instead.
 nothing on this timeline, so a `--dolly-range` copied off an entrance will not
 do what it looks like it does.
 
-`progress` and `travel` already read the page scroller and ignore this
-attribute; they have nowhere else to read from.
+`progress` and `travel` already read the page scroller, so they don't need
+this. Inside a scene, `data-dolly-on="scene"` does switch them to the scene.
 
 ## Knobs
 
@@ -361,7 +410,12 @@ attribute you add; the rest are plain custom properties.
 | Knob | Applies to | Default |
 | --- | --- | --- |
 | `--dolly-range` | any move or exit | the move's own range |
-| `data-dolly-ease` + `--dolly-ease` | any move or exit | `linear` |
+| `data-dolly-when` | entrances, `draw`, `count` | `early` |
+| `--dolly-duration` | `data-dolly-play` | `.8s`; `1.4s` for `draw` and `count` |
+| `--dolly-step` / `--dolly-per-row` | `data-dolly-stagger` | `6%` / one long row |
+| `--dolly-delay` | `data-dolly-stagger` with `data-dolly-play` | `80ms` |
+| `--dolly-axis` | any move or exit in a sideways scroller | `block` |
+| `data-dolly-ease` + `--dolly-ease` | any move or exit but `sequence` | `linear`. `beat`, `beat-in`, `hold` and `data-dolly-play` have their own curves. |
 | `--dolly-scene` | `data-dolly-scene` | `300vh` |
 | `--dolly-depth` | `parallax` | `4rem` |
 | `--dolly-zoom` | `zoom` | `1.12` |
@@ -374,17 +428,17 @@ Ranges use the standard `animation-range` syntax: `entry`, `exit`, `cover`,
 
 ## Performance
 
-Browsers can run animations of `transform` and `opacity` on the GPU, where
-they stay smooth even when the page is busy. Animating any other property
-makes the browser repaint on the main thread every frame, and on a phone that
-is where scroll animation starts to stutter.
+What a move costs depends on what it animates. Browsers can run `transform` and
+`opacity` on the GPU, where they stay smooth even when the page is busy. Most
+other properties make the browser draw the element again on every frame, and on
+a phone that is where scroll animation starts to stutter.
 
 23 of the 34 moves, and 9 of the 13 exits, only use transform and opacity.
-These repaint:
+These are heavier:
 
 | Move | Animates |
 | --- | --- |
-| `rack`, `whip`, `beat-in`, and the `rack` and `whip` exits | `filter: blur()` |
+| `rack`, `whip`, `beat-in`, and the `rack` and `whip` exits | `filter: blur()`. Slow on anything large. |
 | `reveal`, `wipe-up`, `iris`, and the `reveal` and `wipe-up` exits | `clip-path` |
 | `mask` | `background-size` |
 | `sequence` | `background-position`, once per cell |
@@ -392,9 +446,23 @@ These repaint:
 | `draw` | `stroke-dashoffset` |
 | `count` | a registered custom property, printed by `counter()` |
 
-Use them on a few elements at a time rather than every card in a grid, and
-check them on a real phone. The [moves page](https://usedolly.dev/moves.html)
-tags each one.
+If a page stutters:
+
+- Keep the heavier moves to one or two on screen, and off full-width images.
+- Animate one wrapper instead of thirty children that move together.
+- In a pinned scene, keep it to about six moving layers, with images no bigger
+  than they appear on screen.
+- Don't animate a custom property on `:root`. Every element that inherits it is
+  restyled on every frame.
+- Don't add `will-change`. The browser already does this for animations, and
+  the extra layers use up a phone's memory.
+
+Then check it on a real phone. The [moves page](https://usedolly.dev/moves.html)
+tags each heavier move.
+
+Browsers differ here. Chrome and Safari 26.4 and up run the cheap moves off the
+main thread. Firefox currently runs scroll timelines on the main thread, so a
+page doing heavy JavaScript can make it miss frames there.
 
 ## Browser support
 
@@ -413,6 +481,19 @@ stylesheet.
 
 `prefers-reduced-motion: reduce` disables every move. Content renders as you
 wrote it, since Dolly never hid it in the first place.
+
+To switch motion off on phones as well, load the file for wider screens only.
+Without it the page is just the page:
+
+```css
+@import "@dollyjs/core" (min-width: 641px);
+```
+
+## Keyboard focus
+
+Tabbing to a link scrolls it only just into view, where an entrance has barely
+started. Whatever holds the focus, and any animated element around it, is shown
+finished straight away.
 
 ## Where this sits
 
@@ -436,7 +517,7 @@ Sizes are minified and gzipped.
 | sal.js | 1.8 kB JS + CSS | yes | no | last published 2021 |
 | usal | 7.5 kB JS | **no** | **no** | active |
 | Motion | 43.8 kB (React) | yes, in SSR HTML | yes | active |
-| Dolly | 2.3 kB CSS | no | yes | — |
+| Dolly | 3.3 kB CSS | no | yes | — |
 
 Two of those deserve credit: usal never pre-hides, and ScrollReveal's
 `html.sr` scoping is the least-bad version of hiding. Motion is a different
@@ -450,9 +531,8 @@ Each of these was tested, not assumed:
 - **No text splitting.** `split-letter` / `split-word` effects need `<span>`s
   inserted into a text node. CSS has no text-node access, so per-letter
   animation is out.
-- **No callbacks.** Scroll-driven animations fire no `animationstart` or
-  `animationend` — measured across a full scroll sweep in Chrome, forward and
-  back: zero events. If you need to lazy-init a map or fire analytics when a
+- **No callbacks.** Dolly has no JavaScript, so it has nothing to call you back
+  with. If you need to lazy-init a map or fire analytics when a
   section arrives, use an IntersectionObserver for that and keep Dolly for
   the motion.
 - **No number counters with formatting.** `@property` can animate an integer
@@ -472,8 +552,16 @@ Offset each child along the same timeline instead:
 </div>
 ```
 
-`data-dolly-stagger="center"` cascades outward from the middle;
-`"edges"` lands the outermost pair last. `--dolly-step` sets the spacing.
+`data-dolly-stagger="center"` starts in the middle and works outward. `"edges"`
+starts with the outermost pair and works in. `--dolly-step` sets the spacing.
+
+In a grid, set `--dolly-per-row` to the number of columns and the cascade starts
+again on each row. That needs `sibling-index()`, in Chrome 138+ and Safari
+26.2+. Elsewhere the grid staggers as one long row.
+
+The ninth child and everything after it arrive together, and a `late` grid stops
+spreading sooner than that. Each step moves the animation further up the screen,
+and a card pushed much further would still be arriving as it scrolled away.
 
 ## Gotchas
 
@@ -501,13 +589,21 @@ static for a third of a screen by the time their eye arrives.
 An element's centre crosses the viewport's centre at exactly `cover 50%`, so
 centre the range there and the move is half-played at eye level:
 
-```css
-.card [data-dolly] { --dolly-range: cover 30% cover 70% }
+```html
+<div class="grid" data-dolly-when="late">…</div>
 ```
 
-This page's own [moves reference](https://usedolly.dev/moves.html) does that.
-Leave `progress` and `travel` out of any such rule — they read the page
-scroller, where `cover` means nothing.
+That is `cover 30% cover 70%`, and you can set your own with `--dolly-range`.
+
+The [moves page](https://usedolly.dev/moves.html) uses the same range. If you
+set `--dolly-range` for a whole grid, leave `progress` and `travel` out of it:
+they read the page scroller, where `cover` means nothing.
+
+### Carousels need `--dolly-axis: inline`
+
+Inside something that scrolls sideways, set `--dolly-axis: inline` on the
+animated elements. Without it they wait for a vertical scroll that never comes
+and can stay hidden.
 
 ### `loading="lazy"` does not work on a depth layer
 
@@ -524,7 +620,8 @@ element a scroll container, and children measured against it sit at progress 1
 forever — so they look pinned in their end state and never animate. Use
 `overflow: clip` instead. It clips identically and creates no scrollport. This
 is the single most common way a Dolly move "stops working", and it is why
-`data-dolly-pin` uses `clip`.
+`data-dolly-pin` uses `clip`. It counts on `overflow-x: hidden` too, which often
+sits on a page wrapper, or on both `html` and `body`, to stop sideways scroll.
 
 **The `animation` shorthand resets `animation-timeline`.** Writing
 `animation: 2s ease-in` anywhere that also carries a `data-dolly` move sets the
@@ -535,7 +632,8 @@ shorthand, and the test suite enforces that.
 
 ## Contributing
 
-`npm test` is the spec. The suite derives its expectations from `src/dolly.css`
+`npm test` is the spec. After changing `src/dolly.css`, run `npm run build` to
+refresh the minified file and `moves.html`. The suite derives its expectations from `src/dolly.css`
 rather than from a hardcoded list, so a new move must appear in this README's
 table or the tests fail.
 

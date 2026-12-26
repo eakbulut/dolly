@@ -1,5 +1,5 @@
 """Regenerates assets/leader.png — the Academy countdown leader played by the
-`sequence` move in Act V, and shown uncropped as the reel beneath it.
+`sequence` card on moves.html.
 
 Thirty-six cells on a 12x3 GRID: rows are 3, 2, 1 and each row is twelve
 frames of the sweep hand.
@@ -24,11 +24,11 @@ WebP additionally caps any dimension at 16383px.
 from PIL import Image, ImageDraw, ImageFont
 import math, os
 
-CELL, COLS, ROWS = 384, 12, 3           # rows: 3, 2, 1 — the payoff is a photograph, not a GO card
+CELL, COLS, ROWS = 208, 12, 3           # shown at 104px; bigger cells only cost memory to decode
 SS     = 4                              # supersample: Pillow does not antialias
-INK    = (242, 242, 238)
-BG     = (11, 11, 12)
-ACCENT = (43, 75, 232)
+INK    = (255, 240, 214)
+BG     = (29, 14, 18)
+ACCENT = (204, 50, 30)
 DIM    = (112, 112, 108)
 FAINT  = (46, 46, 50)
 FONT   = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"

@@ -1,20 +1,25 @@
 {
   "name": "@dollyjs/core",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Scroll animations in plain CSS: 34 camera moves and 13 exits, each set with one attribute. Ships no JavaScript, and content stays visible in browsers without scroll timelines.",
   "type": "module",
   "style": "./src/dolly.css",
   "exports": {
     ".": "./src/dolly.css",
-    "./dolly.css": "./src/dolly.css"
+    "./dolly.css": "./src/dolly.css",
+    "./dolly.min.css": "./src/dolly.min.css"
   },
   "files": [
     "src",
     "README.md",
+    "agents.md",
     "LICENSE"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
+    "build": "node scripts/minify.mjs && python3 scripts/build-moves.py",
     "test": "node --test",
     "demo": "npx serve ."
   },
