@@ -92,15 +92,15 @@ attribute on `<main>` covers everything inside it.
 ## Play once
 
 By default a move follows the scroll, so stopping halfway leaves it halfway.
-Add `data-dolly-play` and it starts when the element arrives, then finishes by
-itself. It doesn't run again on the way back up.
+Add `data-dolly-play` and it starts once the element is on screen, then finishes
+by itself. It doesn't run again on the way back up.
 
 ```html
 <h2 data-dolly="tilt-up" data-dolly-play>…</h2>
 <main data-dolly-play>…every entrance in here…</main>
 ```
 
-It takes `--dolly-duration` (default `.6s`, or `1.4s` for `draw` and `count`).
+It takes `--dolly-duration` (default `.8s`, or `1.4s` for `draw` and `count`).
 Inside `data-dolly-stagger`, cards start `--dolly-delay` apart (default `80ms`).
 
 This is still CSS. It uses `animation-trigger`, which Chrome and Edge have from
@@ -108,7 +108,7 @@ version 146. Other browsers ignore the attribute and follow the scroll.
 
 It works on the 13 entrances and on `push`, `pull`, `swing`, `tumble`, `hold`,
 `iris`, `letter`, `draw` and `count`. `--dolly-range` doesn't apply: a move
-starts once it is 40% of the way in. Moves that end off screen, like `fly` or
+starts once the element is fully on screen. Moves that end off screen, like `fly` or
 `beat`, would play once and be gone, so they keep following the scroll. So does
 anything with `data-dolly-on`.
 
@@ -409,7 +409,7 @@ attribute you add; the rest are plain custom properties.
 | --- | --- | --- |
 | `--dolly-range` | any move or exit | the move's own range |
 | `data-dolly-when` | entrances, `draw`, `count` | `early` |
-| `--dolly-duration` | `data-dolly-play` | `.6s`; `1.4s` for `draw` and `count` |
+| `--dolly-duration` | `data-dolly-play` | `.8s`; `1.4s` for `draw` and `count` |
 | `--dolly-step` / `--dolly-per-row` | `data-dolly-stagger` | `6%` / one long row |
 | `--dolly-delay` | `data-dolly-stagger` with `data-dolly-play` | `80ms` |
 | `--dolly-axis` | any move or exit in a sideways scroller | `block` |
@@ -515,7 +515,7 @@ Sizes are minified and gzipped.
 | sal.js | 1.8 kB JS + CSS | yes | no | last published 2021 |
 | usal | 7.5 kB JS | **no** | **no** | active |
 | Motion | 43.8 kB (React) | yes, in SSR HTML | yes | active |
-| Dolly | 3.2 kB CSS | no | yes | — |
+| Dolly | 3.3 kB CSS | no | yes | — |
 
 Two of those deserve credit: usal never pre-hides, and ScrollReveal's
 `html.sr` scoping is the least-bad version of hiding. Motion is a different

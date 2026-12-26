@@ -517,7 +517,7 @@ test('the homepage stays inside its motion budget', () => {
       found.push(`a third-party request: ${tag.slice(0, 60)}`);
     }
   }
-  assert.deepEqual(heavy, ['draw'], 'the only heavy move here is the line at the end');
+  assert.deepEqual(heavy, ['reveal', 'draw'], 'the only heavy moves here are the play-once word and the line at the end');
 
   for (const rule of blocks(allCss).filter((b) => b.selector)) {
     for (const [prop, value] of decls(rule.body)) {
@@ -582,8 +582,8 @@ test('the play trigger is wired up, and stays active until the element has left'
   const d = Object.fromEntries(decls(playRule.body));
   const [, name, rest] = d['timeline-trigger'].match(/^(--[\w-]+) (.*)$/);
   assert.equal(d['animation-trigger'], `${name} play-once`, 'a trigger nobody fires leaves the element hidden');
-  /* 0px: scroll-padding otherwise puts entry 40% out of a footer's reach */
-  assert.match(rest, /^view\(var\(--dolly-axis, block\) 0px\) entry \d+% cover 100%$/);
+  /* 0px: scroll-padding otherwise puts entry 100% out of a footer's reach */
+  assert.match(rest, /^view\(var\(--dolly-axis, block\) 0px\) entry min\(100%, 60vh\) cover 100%$/);
   assert.equal(d['animation-timeline'], 'auto');
   assert.equal(d['animation-delay'], 'var(--dolly-wait, 0s)', 'staggered cards would all land at once');
   assert.ok(playRule.selector.includes(':not([data-dolly-on])'), 'scene and page moves keep their timeline');

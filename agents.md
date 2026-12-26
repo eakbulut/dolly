@@ -228,7 +228,7 @@ Set as inline styles or in your own CSS.
 | `--dolly-range` | any move or exit | the move's own range |
 | `--dolly-ease` | any move or exit but `sequence` | `linear`; `beat`, `beat-in`, `hold` and `data-dolly-play` have their own |
 | `--dolly-axis` | anything inside a sideways scroller: set `inline` | `block` |
-| `--dolly-duration` | `data-dolly-play` | `.6s`; `1.4s` for `draw`, `count` |
+| `--dolly-duration` | `data-dolly-play` | `.8s`; `1.4s` for `draw`, `count` |
 | `--dolly-step`, `--dolly-per-row` | `data-dolly-stagger` | `6%`, one long row |
 | `--dolly-delay` | `data-dolly-stagger` with `data-dolly-play` | `80ms` |
 | `--dolly-scene` | `data-dolly-scene` | `300vh` |

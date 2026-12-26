@@ -114,7 +114,8 @@ Motion comes only from Dolly's attributes, never from page CSS.
 - Moves are timed to play across the middle of the screen, where people look.
 - The homepage has a budget, held by `the homepage stays inside its motion
   budget` in `test/moves.test.mjs`: at most two pinned scenes, six moving
-  photos, and one heavier move (the drawn line). No filters, no blend modes, no
+  photos, and two heavier moves, screens apart (the play-once word and
+  the drawn line). No filters, no blend modes, no
   `will-change`.
 - Heavier moves on the moves page are tagged on their cards.
 

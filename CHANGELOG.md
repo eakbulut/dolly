@@ -7,7 +7,7 @@ follows [semantic versioning](https://semver.org).
 
 ### Added
 
-- `data-dolly-play`: a move starts when the element arrives and finishes by
+- `data-dolly-play`: a move starts once the element is on screen and finishes by
   itself, once, instead of following the scroll. Put it on one element or on a
   container. Chrome and Edge 146+; other browsers keep following the scroll.
   `--dolly-duration` sets the speed.
@@ -15,7 +15,7 @@ follows [semantic versioning](https://semver.org).
   animation range by hand. It inherits, so one attribute covers a section.
 - `--dolly-per-row` restarts a stagger on each row of a grid, in Chrome 138+
   and Safari 26.2+.
-- `src/dolly.min.css` ships in the package, 3.2 kB gzipped. The CDN link no
+- `src/dolly.min.css` ships in the package, 3.3 kB gzipped. The CDN link no
   longer depends on jsDelivr making one. `agents.md` ships too.
 
 ### Fixed

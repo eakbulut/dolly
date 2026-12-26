@@ -435,20 +435,20 @@ code{font-family:var(--mono);font-size:.82em}
   <section id="play" class="group blue"><div class="wrap">
       <header class="sec"><h2>Play once</h2><p>Add <code>data-dolly-play</code> and a move stops following the scroll. It starts when it arrives and finishes by itself. Chrome and Edge 146 and up; other browsers keep following the scroll.</p></header>
       <div class="grid" style="--cols:3">
-      <article class="card" id="play-crane">
-        <div class="demo"><div class="plate" data-dolly-play data-dolly="crane"></div></div>
+      <article class="card" id="play-crane" style="--dolly-duration:1.4s">
+        <div class="demo"><div class="plate" data-dolly-play data-dolly-ease="in-out" data-dolly="crane"></div></div>
         <h3>crane, once</h3>
         <p>Starts as the card arrives, whether or not you keep scrolling.</p>
         <code>data-dolly="crane" data-dolly-play</code>
       </article>
-      <article class="card" id="play-draw">
-        <div class="demo"><svg class="scribble" viewBox="0 0 200 80" fill="none" aria-hidden="true"><path data-dolly-play data-dolly="draw" pathLength="1" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M14 58C30 20 46 18 62 46s28 32 44 8 26-26 40-12"/></svg></div>
+      <article class="card" id="play-draw" style="--dolly-duration:1.4s">
+        <div class="demo"><svg class="scribble" viewBox="0 0 200 80" fill="none" aria-hidden="true"><path data-dolly-play data-dolly-ease="in-out" data-dolly="draw" pathLength="1" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M14 58C30 20 46 18 62 46s28 32 44 8 26-26 40-12"/></svg></div>
         <h3>draw, once <span class="cost">heavier: stroke-dashoffset</span></h3>
         <p>The pen keeps going after you stop.</p>
         <code>data-dolly="draw" data-dolly-play</code>
       </article>
-      <article class="card" id="play-count">
-        <div class="demo"><p class="tally"><span data-dolly-play data-dolly="count" role="img" aria-label="240" style="--dolly-count-to:240"></span></p></div>
+      <article class="card" id="play-count" style="--dolly-duration:1.4s">
+        <div class="demo"><p class="tally"><span data-dolly-play data-dolly-ease="in-out" data-dolly="count" role="img" aria-label="240" style="--dolly-count-to:240"></span></p></div>
         <h3>count, once <span class="cost">heavier: counter</span></h3>
         <p>Counts to the end by itself.</p>
         <code>data-dolly="count" data-dolly-play</code>

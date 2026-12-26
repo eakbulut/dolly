@@ -758,13 +758,16 @@
    ordinary timed animation. Browsers without it skip this whole block and
    keep scrubbing.
 
-   The range ends at `cover 100%` and that is load-bearing. `entry 40%` on
-   its own means "entry 40% to entry 100%", and an element already further
-   up the screen than that when the page loads would wait forever at
-   opacity 0. It starts on an `entry` offset for the same reason: every
-   element reaches those, even the last one on the page, and a `cover` offset
-   it might never reach. Neither is a knob. The 0px inset ignores the
-   scroller's scroll-padding, which can put entry 40% out of a footer's reach.
+   It starts once the element is all on screen, or 60% of a screen in for
+   something taller than that. Any earlier and it is over down at the bottom
+   edge before anyone looks at it. An `entry` offset, because every element
+   reaches those, even the last one on the page; a `cover` offset it might
+   never reach would leave it hidden. The 0px inset ignores the scroller's
+   scroll-padding, which can put entry 100% out of a footer's reach.
+
+   The range ends at `cover 100%` and that is load-bearing too. Without it the
+   range closes as soon as the element is in, and one already further up the
+   screen when the page loads would wait forever at opacity 0.
 
    An allow-list, not `[data-dolly]`: a move that ENDS hidden or displaced
    (beat, fly, track) would play once and leave the element there. Anything
@@ -783,10 +786,10 @@
     animation-timeline: auto;
     /* means nothing to a timed animation, but the knob stays honoured */
     animation-range: var(--dolly-range, normal);
-    animation-duration: var(--dolly-duration, .6s);
+    animation-duration: var(--dolly-duration, .8s);
     animation-delay: var(--dolly-wait, 0s);
     animation-timing-function: var(--dolly-ease, cubic-bezier(.22,1,.36,1));
-    timeline-trigger: --dolly-play view(var(--dolly-axis, block) 0px) entry 40% cover 100%;
+    timeline-trigger: --dolly-play view(var(--dolly-axis, block) 0px) entry min(100%, 60vh) cover 100%;
     animation-trigger: --dolly-play play-once;
   }
   :where([data-dolly-play], [data-dolly-play] *):not([data-dolly-on])[data-dolly]:is(

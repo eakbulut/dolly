@@ -204,8 +204,8 @@ PLAY = [('crane', 'Starts as the card arrives, whether or not you keep scrolling
         ('count', 'Counts to the end by itself.')]
 
 def play_card(n, text):
-    subj = re.sub(r'data-dolly="', 'data-dolly-play data-dolly="', SUBJECT.get(n, PLATE).format(n=n))
-    return (f'      <article class="card" id="play-{n}">\n'
+    subj = re.sub(r'data-dolly="', 'data-dolly-play data-dolly-ease="in-out" data-dolly="', SUBJECT.get(n, PLATE).format(n=n))
+    return (f'      <article class="card" id="play-{n}" style="--dolly-duration:1.4s">\n'
             f'        <div class="demo">{subj}</div>\n'
             f'        <h3>{n}, once{cost_tag(repaints(n))}</h3>\n'
             f'        <p>{text}</p>\n'
