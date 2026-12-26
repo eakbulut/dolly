@@ -556,7 +556,9 @@
   animation-range: var(--dolly-range, var(--dolly-when, entry 0% cover 45%));
   /* the authored state, and therefore the no-timeline state: the real number */
   --dolly-n: var(--dolly-count-to, 100);
-  counter-reset: dolly-n var(--dolly-n);
+  /* calc() rounds. Safari hands over 62.745 mid-count, even though --dolly-n
+     is a registered integer, and a counter refuses a fraction. */
+  counter-reset: dolly-n calc(var(--dolly-n));
   /* digits are not equal-width in most faces, so a number counting through
      1 and 8 reflows its own line on nearly every tick. */
   font-variant-numeric: tabular-nums;

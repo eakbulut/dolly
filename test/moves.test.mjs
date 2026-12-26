@@ -779,3 +779,9 @@ test('both pages link the minified file, and the deploy ships what they link', (
   }
   assert.match(deploy, /cp [^\n]*src\/dolly\.min\.css[^\n]* _site\/src\//);
 });
+
+/* Safari hands a registered integer over as 62.745 mid-animation, and
+   counter-reset drops a fraction. Inside calc() it is rounded. */
+test('count rounds the number before the counter sees it', () => {
+  assert.match(css, /counter-reset:\s*dolly-n calc\(var\(--dolly-n\)\)/);
+});

@@ -29,6 +29,8 @@ follows [semantic versioning](https://semver.org).
   positioned outside the box.
 - `data-dolly-stagger="center"` landed the middle card last in a row of three.
   Rows shorter than eight now cascade in the right order.
+- `count` jumped from the first number to the last in Safari, which animates the
+  value in fractions that a CSS counter refuses.
 - `sequence` slid instead of stepping when `--dolly-rows` was left at 1.
 - `beat`, `beat-in` and `hold` ignored `--dolly-ease`.
 - The docs had `data-dolly-stagger="edges"` backwards. It starts with the
