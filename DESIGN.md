@@ -82,8 +82,8 @@ blue, teal or ink, and neighbours never share a colour. Type on them is cream.
 - Pink is for code and labels on plum, blue, teal and ink. It fails contrast on
   tomato (3:1), so use cream there.
 - Gold is for the drawn line only.
-- Cream on tomato is 4.6:1. That is the tightest pair, so nothing lighter than
-  cream or smaller than body text goes on tomato.
+- Cream on tomato is 4.6:1. That is the tightest pair, so type on tomato is
+  always cream.
 - Cards are cream with ink type, `soft` for secondary type and `well` behind code.
 
 ## Type
@@ -103,7 +103,7 @@ Both pages have to survive 200% text on a 390px phone.
   turns up about every two screens.
 - Moves page: a header, an index of every move, then one colour field per group
   with the moves on cream cards. Column counts are explicit, never auto-fit, and
-  picked so no card is alone on its row.
+  picked so no card is alone on its row on a wide screen.
 - Clip with `overflow: clip`, never `hidden`.
 - No shadows, gradients, glass or outlines for decoration.
 

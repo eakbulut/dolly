@@ -8,6 +8,13 @@
 <meta property="og:title" content="Dolly — every move">
 <meta property="og:description" content="All 34 moves and 13 exits, each one playing as you scroll past it.">
 <meta property="og:url" content="https://usedolly.dev/moves.html">
+<meta property="og:image" content="https://usedolly.dev/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Go on, scroll. Dolly, scroll moves in one CSS file">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://usedolly.dev/assets/og-image.png">
+<link rel="apple-touch-icon" href="https://usedolly.dev/assets/apple-touch-icon.png">
 <link rel="canonical" href="https://usedolly.dev/moves.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20role%3D%22img%22%20aria-label%3D%22Dolly%22%3E%20%3Cstyle%3E.r%7Bstroke%3A%230B0B0C%7D%40media%28prefers-color-scheme%3Adark%29%7B.r%7Bstroke%3A%23F2F2EE%7D%7D%3C%2Fstyle%3E%20%3Cpath%20class%3D%22r%22%20d%3D%22M9.5%203v26M22.5%203v26%22%20stroke-width%3D%223.2%22%20stroke-linecap%3D%22round%22%2F%3E%20%3Crect%20x%3D%224.5%22%20y%3D%2212.5%22%20width%3D%2223%22%20height%3D%228.5%22%20rx%3D%222.4%22%20fill%3D%22%23CC321E%22%2F%3E%20%3C%2Fsvg%3E">
 <link rel="preload" href="assets/fonts/jost-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -53,7 +60,7 @@ code{font-family:var(--mono);font-size:.82em}
 .index{background:var(--ink);padding-block:clamp(32px,4vw,64px)}
 .index .wrap{columns:4 15rem;column-gap:clamp(24px,4vw,64px)}
 .index .wrap > div{break-inside:avoid;margin-bottom:1.6em}
-.index h2{margin:0 0 .3em;font-size:1.25em;line-height:1.2;letter-spacing:-.02em}
+.index .g{font-weight:700;margin:0 0 .3em;font-size:1.25em;line-height:1.2;letter-spacing:-.02em}
 .index ul{list-style:none}
 .index li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1em;font-size:var(--t-02);line-height:1.8}
 .index a{text-decoration:none}
@@ -61,7 +68,7 @@ code{font-family:var(--mono);font-size:.82em}
 .index span{color:var(--pink);font-size:var(--t-00)}
 
 /* ---------- sections ---------- */
-.group{background:var(--field);padding-block:clamp(48px,7vw,120px)}
+.group{scroll-margin-top:3.5rem;background:var(--field);padding-block:clamp(48px,7vw,120px)}
 .plum{--field:var(--plum)}.blue{--field:var(--blue)}.teal{--field:var(--teal)}
 .tomato{--field:var(--tomato)}.ink{--field:var(--ink)}
 .sec{margin-bottom:clamp(24px,3.5vw,56px)}
@@ -73,7 +80,8 @@ code{font-family:var(--mono);font-size:.82em}
    --cols comes from build-moves.py, picked so no card ends up alone on the
    last row of a wide screen. */
 .grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(14px,1.6vw,26px)}
-@media(max-width:75rem){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:75rem){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid[style*="--cols:4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:62rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:40rem){.grid{grid-template-columns:minmax(0,1fr)}}
 
@@ -98,7 +106,7 @@ code{font-family:var(--mono);font-size:.82em}
 /* A move that ends off-frame leaves an empty box that reads as a broken
    card. A dashed frame says "the subject left" instead. */
 .demo.leaves::before{content:"";position:absolute;width:56%;height:46%;
-  border:1px dashed #B79A78;border-radius:3px}
+  border:1px dashed #947858;border-radius:3px}
 /* Retimed for a dense grid, and the ranges are SYMMETRIC ABOUT cover 50%
    on purpose: an element's centre crosses the viewport's centre at exactly
    cover 50%, so a range centred there is half-played when the card reaches
@@ -145,22 +153,30 @@ code{font-family:var(--mono);font-size:.82em}
    So the closing block grows with the viewport. */
 .outro{min-height:92svh;display:flex;flex-direction:column;justify-content:space-between;gap:3rem;
   padding-block:clamp(56px,9vw,150px) clamp(20px,3vw,40px)}
+@media print{
+  .top{position:static}
+  .card{break-inside:avoid;border:1px solid}
+  .sec{break-after:avoid}
+  .group{--field:var(--ink);background:none}
+  .plate,.bar i,.rail i,.row span{print-color-adjust:exact}
+}
+.outro nav a{padding:.3em 0}
 .outro h2{font-size:clamp(3.4rem,11vw,12rem);letter-spacing:-.05em;margin-left:-.04em}
-.outro footer{display:flex;flex-wrap:wrap;gap:.4em 1.5em;font-size:.86em}
+.outro nav{display:flex;flex-wrap:wrap;gap:.4em 1.5em;font-size:.86em}
 </style>
 </head>
 <body>
 
-<div class="top"><div class="wrap">
+<header class="top"><div class="wrap">
   <a class="home" href="./">dolly</a>
   <nav aria-label="Groups"><a href="#entrances">Entrances</a> <a href="#continuous">Continuous</a> <a href="#beats">Beats</a> <a href="#cinematic">Cinematic</a> <a href="#depth">Depth</a> <a href="#data">Drawing and data</a> <a href="#play">Play once</a> <a href="#exits">Exits</a> <a class="keep" href="https://github.com/eakbulut/dolly">GitHub</a></nav>
-</div></div>
+</div></header>
 
 <main>
 
   <div class="lede wrap">
     <h1>All 34 moves, and 13 exits.</h1>
-    <p class="moving">Each one plays as it crosses your screen. Scroll back up to run it again.</p>
+    <p class="moving">Each one plays as it crosses your screen. Scroll back up to run it again, except the ones under Play once.</p>
     <p class="still calm">You have reduced motion turned on, so Dolly is holding everything still.
       Every move below is shown finished, which is what your visitors get with the same setting.</p>
     <p class="still old">This browser can&rsquo;t run scroll animations yet, so every move below is
@@ -172,13 +188,14 @@ code{font-family:var(--mono);font-size:.82em}
   </div>
 
   <nav class="index" aria-label="Every move"><div class="wrap">
-      <div><h2>Entrances</h2><ul><li><a href="#fade"><code>fade</code></a></li><li><a href="#tilt-up"><code>tilt-up</code></a></li><li><a href="#tilt-down"><code>tilt-down</code></a></li><li><a href="#pan-left"><code>pan-left</code></a></li><li><a href="#pan-right"><code>pan-right</code></a></li><li><a href="#dolly-in"><code>dolly-in</code></a></li><li><a href="#dolly-out"><code>dolly-out</code></a></li><li><a href="#crane"><code>crane</code></a></li><li><a href="#rack"><code>rack</code></a> <span>heavier</span></li><li><a href="#whip"><code>whip</code></a> <span>heavier</span></li><li><a href="#reveal"><code>reveal</code></a> <span>heavier</span></li><li><a href="#wipe-up"><code>wipe-up</code></a> <span>heavier</span></li><li><a href="#roll"><code>roll</code></a></li></ul></div>
-      <div><h2>Continuous</h2><ul><li><a href="#progress"><code>progress</code></a></li><li><a href="#travel"><code>travel</code></a></li><li><a href="#parallax"><code>parallax</code></a></li><li><a href="#zoom"><code>zoom</code></a></li></ul></div>
-      <div><h2>Beats</h2><ul><li><a href="#beat"><code>beat</code></a></li><li><a href="#beat-in"><code>beat-in</code></a> <span>heavier</span></li><li><a href="#hold"><code>hold</code></a></li></ul></div>
-      <div><h2>Cinematic</h2><ul><li><a href="#iris"><code>iris</code></a> <span>heavier</span></li><li><a href="#track"><code>track</code></a></li><li><a href="#mask"><code>mask</code></a> <span>heavier</span></li><li><a href="#letter"><code>letter</code></a> <span>heavier</span></li></ul></div>
-      <div><h2>Depth</h2><ul><li><a href="#push"><code>push</code></a></li><li><a href="#pull"><code>pull</code></a></li><li><a href="#swing"><code>swing</code></a></li><li><a href="#tumble"><code>tumble</code></a></li><li><a href="#fly"><code>fly</code></a></li><li><a href="#drop"><code>drop</code></a></li><li><a href="#pass"><code>pass</code></a></li></ul></div>
-      <div><h2>Drawing and data</h2><ul><li><a href="#sequence"><code>sequence</code></a> <span>heavier</span></li><li><a href="#draw"><code>draw</code></a> <span>heavier</span></li><li><a href="#count"><code>count</code></a> <span>heavier</span></li></ul></div>
-      <div><h2>Exits</h2><ul><li><a href="#exit-fade"><code>fade</code></a></li><li><a href="#exit-tilt-up"><code>tilt-up</code></a></li><li><a href="#exit-tilt-down"><code>tilt-down</code></a></li><li><a href="#exit-pan-left"><code>pan-left</code></a></li><li><a href="#exit-pan-right"><code>pan-right</code></a></li><li><a href="#exit-dolly-in"><code>dolly-in</code></a></li><li><a href="#exit-dolly-out"><code>dolly-out</code></a></li><li><a href="#exit-crane"><code>crane</code></a></li><li><a href="#exit-roll"><code>roll</code></a></li><li><a href="#exit-reveal"><code>reveal</code></a> <span>heavier</span></li><li><a href="#exit-wipe-up"><code>wipe-up</code></a> <span>heavier</span></li><li><a href="#exit-rack"><code>rack</code></a> <span>heavier</span></li><li><a href="#exit-whip"><code>whip</code></a> <span>heavier</span></li></ul></div>
+      <div><p class="g">Entrances</p><ul><li><a href="#fade"><code>fade</code></a></li><li><a href="#tilt-up"><code>tilt-up</code></a></li><li><a href="#tilt-down"><code>tilt-down</code></a></li><li><a href="#pan-left"><code>pan-left</code></a></li><li><a href="#pan-right"><code>pan-right</code></a></li><li><a href="#dolly-in"><code>dolly-in</code></a></li><li><a href="#dolly-out"><code>dolly-out</code></a></li><li><a href="#crane"><code>crane</code></a></li><li><a href="#rack"><code>rack</code></a> <span>heavier</span></li><li><a href="#whip"><code>whip</code></a> <span>heavier</span></li><li><a href="#reveal"><code>reveal</code></a> <span>heavier</span></li><li><a href="#wipe-up"><code>wipe-up</code></a> <span>heavier</span></li><li><a href="#roll"><code>roll</code></a></li></ul></div>
+      <div><p class="g">Continuous</p><ul><li><a href="#progress"><code>progress</code></a></li><li><a href="#travel"><code>travel</code></a></li><li><a href="#parallax"><code>parallax</code></a></li><li><a href="#zoom"><code>zoom</code></a></li></ul></div>
+      <div><p class="g">Beats</p><ul><li><a href="#beat"><code>beat</code></a></li><li><a href="#beat-in"><code>beat-in</code></a> <span>heavier</span></li><li><a href="#hold"><code>hold</code></a></li></ul></div>
+      <div><p class="g">Cinematic</p><ul><li><a href="#iris"><code>iris</code></a> <span>heavier</span></li><li><a href="#track"><code>track</code></a></li><li><a href="#mask"><code>mask</code></a> <span>heavier</span></li><li><a href="#letter"><code>letter</code></a> <span>heavier</span></li></ul></div>
+      <div><p class="g">Depth</p><ul><li><a href="#push"><code>push</code></a></li><li><a href="#pull"><code>pull</code></a></li><li><a href="#swing"><code>swing</code></a></li><li><a href="#tumble"><code>tumble</code></a></li><li><a href="#fly"><code>fly</code></a></li><li><a href="#drop"><code>drop</code></a></li><li><a href="#pass"><code>pass</code></a></li></ul></div>
+      <div><p class="g">Drawing and data</p><ul><li><a href="#sequence"><code>sequence</code></a> <span>heavier</span></li><li><a href="#draw"><code>draw</code></a> <span>heavier</span></li><li><a href="#count"><code>count</code></a> <span>heavier</span></li></ul></div>
+      <div><p class="g">Play once</p><ul><li><a href="#play-crane"><code>crane</code></a></li><li><a href="#play-draw"><code>draw</code></a> <span>heavier</span></li><li><a href="#play-count"><code>count</code></a> <span>heavier</span></li></ul></div>
+      <div><p class="g">Exits</p><ul><li><a href="#exit-fade"><code>fade</code></a></li><li><a href="#exit-tilt-up"><code>tilt-up</code></a></li><li><a href="#exit-tilt-down"><code>tilt-down</code></a></li><li><a href="#exit-pan-left"><code>pan-left</code></a></li><li><a href="#exit-pan-right"><code>pan-right</code></a></li><li><a href="#exit-dolly-in"><code>dolly-in</code></a></li><li><a href="#exit-dolly-out"><code>dolly-out</code></a></li><li><a href="#exit-crane"><code>crane</code></a></li><li><a href="#exit-roll"><code>roll</code></a></li><li><a href="#exit-reveal"><code>reveal</code></a> <span>heavier</span></li><li><a href="#exit-wipe-up"><code>wipe-up</code></a> <span>heavier</span></li><li><a href="#exit-rack"><code>rack</code></a> <span>heavier</span></li><li><a href="#exit-whip"><code>whip</code></a> <span>heavier</span></li></ul></div>
   </div></nav>
 
   <section id="entrances" class="group plum"><div class="wrap">
@@ -326,7 +343,7 @@ code{font-family:var(--mono);font-size:.82em}
         <code>data-dolly="iris"</code>
       </article>
       <article class="card" id="track">
-        <div class="demo"><div class="clip"><div class="row" data-dolly="track"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div>
+        <div class="demo"><div class="clip"><div class="row" data-dolly="track"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div>
         <h3>track</h3>
         <p>Vertical scroll driving horizontal travel.</p>
         <code>data-dolly="track"</code>
@@ -340,7 +357,7 @@ code{font-family:var(--mono);font-size:.82em}
       <article class="card" id="letter">
         <div class="demo arrive"><p class="letters" data-dolly="letter">letter</p></div>
         <h3>letter <span class="cost">heavier: letter-spacing</span></h3>
-        <p>Letter-spacing tightens from loose to tight.</p>
+        <p>Fades in as the letter-spacing tightens.</p>
         <code>data-dolly="letter"</code>
       </article>
       </div>
@@ -522,15 +539,15 @@ code{font-family:var(--mono);font-size:.82em}
       </div>
   </div></section>
 
-  <section class="outro wrap">
+  </main>
+
+<footer class="outro wrap">
     <h2>Pick one.</h2>
     <div>
       <p>Install it, name the move on an element, and that&rsquo;s the whole setup.</p>
       <div class="act"><span class="cmd">npm i @dollyjs/core</span><a class="btn" href="https://github.com/eakbulut/dolly">Read the docs</a></div>
     </div>
-    <footer><a href="./">Home</a><a href="agents.md">agents.md</a><a href="https://github.com/eakbulut/dolly">GitHub</a><a href="https://www.npmjs.com/package/@dollyjs/core">npm</a></footer>
-  </section>
-
-</main>
+    <nav aria-label="Footer"><a href="./">Home</a><a href="agents.md">agents.md</a><a href="https://github.com/eakbulut/dolly">GitHub</a><a href="https://www.npmjs.com/package/@dollyjs/core">npm</a></nav>
+</footer>
 </body>
 </html>

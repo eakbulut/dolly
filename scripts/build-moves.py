@@ -49,7 +49,7 @@ SUBJECT = {
   'travel':   '<div class="rail"><i data-dolly="travel"></i></div>',
   'parallax': CLIP, 'zoom': CLIP,
   'track':    '<div class="clip"><div class="row" data-dolly="track">'
-              + ''.join('<span></span>' for _ in range(7)) + '</div></div>',
+              + ''.join('<span></span>' for _ in range(12)) + '</div></div>',
   'mask':     '<p class="masked" data-dolly="mask">MASK</p>',
   'letter':   '<p class="letters" data-dolly="letter">letter</p>',
   'sequence': '<div class="sheet" data-dolly="sequence" role="img"'
@@ -87,7 +87,7 @@ DESC = {
  'hold':'Arrives and stays.','iris':'The aperture opening: a circle clip growing.',
  'track':'Vertical scroll driving horizontal travel.',
  'mask':'Pushes a picture inside letterforms.',
- 'letter':'Letter-spacing tightens from loose to tight.',
+ 'letter':'Fades in as the letter-spacing tightens.',
  'sequence':'Steps through a sprite sheet, one cell per slice of scroll.',
  'draw':'A stroke draws itself along its own path.',
  'count':'A number counts up as it scrolls into place.',
@@ -237,8 +237,9 @@ def index_entry(n, href, amap=anims):
 
 index = []
 for slug, title, _, names in GROUPS:
-    index.append(f'      <div><h2>{title}</h2><ul>' + ''.join(index_entry(n, n) for n in names) + '</ul></div>')
-index.append('      <div><h2>Exits</h2><ul>' + ''.join(index_entry(n, 'exit-' + n, exit_anims) for n in exit_order) + '</ul></div>')
+    index.append(f'      <div><p class="g">{title}</p><ul>' + ''.join(index_entry(n, n) for n in names) + '</ul></div>')
+index.append('      <div><p class="g">Play once</p><ul>' + ''.join(index_entry(n, 'play-' + n) for n, _ in PLAY) + '</ul></div>')
+index.append('      <div><p class="g">Exits</p><ul>' + ''.join(index_entry(n, 'exit-' + n, exit_anims) for n in exit_order) + '</ul></div>')
 index_html = '  <nav class="index" aria-label="Every move"><div class="wrap">\n' + '\n'.join(index) + '\n  </div></nav>'
 
 nav = ' '.join(f'<a href="#{s}">{t}</a>' for s, t, _, _ in GROUPS) + ' <a href="#play">Play once</a> <a href="#exits">Exits</a>'
