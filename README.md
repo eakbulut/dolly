@@ -62,14 +62,16 @@ become spaces:
 Add the attribute to markup you already have:
 
 ```html
-<section data-dolly="fade">…</section>
-<img data-dolly="dolly-in" src="…" alt="…">
-<div data-dolly="progress"></div>
+<main data-dolly-when="middle">
+  <section data-dolly="fade">…</section>
+  <img data-dolly="dolly-in" src="…" alt="…">
+</main>
 ```
 
-Moves follow the scrollbar. An entrance starts as the element comes up from the
-bottom of the screen and is finished by the time it's comfortably in view. An
-unknown value animates nothing and leaves the element exactly as authored.
+Moves follow the scrollbar. `data-dolly-when="middle"` plays them across the
+middle of the screen, where people are looking. Without it they finish lower
+down, which is easy to miss. An unknown `data-dolly` value animates nothing and
+leaves the element exactly as authored.
 
 ## Timing
 
